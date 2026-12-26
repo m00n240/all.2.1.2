@@ -2,7 +2,7 @@
 // props: onPick(고른 작품을 부모에게 알려 주는 함수), onManual(직접 입력을 눌렀을 때, 종류와 제목을 넘김)
 import { useState } from "react";
 import { useWorks } from "../hooks/useWorks";
-import { SEARCHABLE_TYPES } from "../lib/constants";
+import { TYPES } from "../lib/constants";
 import Button from "./Button";
 import ChipGroup from "./ChipGroup";
 import EmptyState from "./EmptyState";
@@ -15,13 +15,16 @@ const WorkPicker = ({ onPick, onManual }) => {
   const [keyword, setKeyword] = useState("");
   const { works, status, error, reload } = useWorks(type, keyword);
 
+  // 웹툰은 검색해 주는 곳이 없어서, 누르면 바로 직접 입력으로 넘어감
+  const handleTypeChange = (nextType) => (nextType === "webtoon" ? onManual(nextType, keyword.trim()) : setType(nextType));
+
   return (
     <>
       <div className="toolbar">
-        <ChipGroup label="작품 종류" options={SEARCHABLE_TYPES} value={type} onChange={setType} />
+        <ChipGroup label="작품 종류" options={TYPES} value={type} onChange={handleTypeChange} />
         <input className="search-input search-large" type="search" aria-label="작품 제목 검색" placeholder="제목을 검색하세요" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
         <p className="hint">
-          찾는 작품이 없거나 웹툰이라면{" "}
+          찾는 작품이 없다면{" "}
           <button type="button" className="text-link" onClick={() => onManual(type, keyword.trim())}>직접 입력하기</button>
         </p>
       </div>
