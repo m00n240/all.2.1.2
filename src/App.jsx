@@ -1,12 +1,15 @@
 // 라우팅: 주소마다 어떤 페이지를 보여 줄지 정하는 곳
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import RecordDetailPage from "./pages/RecordDetailPage";
 import RecordEditPage from "./pages/RecordEditPage";
 import RecordListPage from "./pages/RecordListPage";
 import RecordNewPage from "./pages/RecordNewPage";
+import SignupPage from "./pages/SignupPage";
 
 const App = () => (
   <Routes>
@@ -14,9 +17,14 @@ const App = () => (
     <Route element={<Layout />}>
       <Route path="/" element={<HomePage />} />
       <Route path="/records" element={<RecordListPage />} />
-      <Route path="/records/new" element={<RecordNewPage />} />
       <Route path="/records/:id" element={<RecordDetailPage />} />
-      <Route path="/records/:id/edit" element={<RecordEditPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/signup" element={<SignupPage />} />
+      {/* 보호 라우트: 로그인해야 들어갈 수 있는 페이지 */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/records/new" element={<RecordNewPage />} />
+        <Route path="/records/:id/edit" element={<RecordEditPage />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>

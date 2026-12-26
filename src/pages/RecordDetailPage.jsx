@@ -7,6 +7,7 @@ import ErrorState from "../components/ErrorState";
 import Loading from "../components/Loading";
 import StarRating from "../components/StarRating";
 import TypeBadge from "../components/TypeBadge";
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useRecord } from "../hooks/useRecord";
 import { deleteRecord } from "../lib/recordApi";
@@ -16,6 +17,7 @@ const RecordDetailPage = () => {
   const { id } = useParams(); // 주소 /records/abc → id = "abc"
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { user } = useAuth(); // 로그인한 사람에게만 수정/삭제 버튼을 보여 줌
   const { record, status, error, reload } = useRecord(id);
 
   const [confirming, setConfirming] = useState(false); // 삭제 확인 상자 보이기
@@ -62,8 +64,10 @@ const RecordDetailPage = () => {
 
       {deleteError && <p className="form-error" role="alert">삭제에 실패했습니다: {deleteError}</p>}
 
-      {/* confirming 상태에 따라 버튼이 바뀜 */}
-      {confirming ? (
+      {/* 로그인 여부(user)와 confirming 상태에 따라 버튼이 바뀜 */}
+      {!user ? (
+        <p className="auth-guide">수정하거나 삭제하려면 <Link to="/login" state={{ from: `/records/${id}` }}>로그인</Link>하세요.</p>
+      ) : confirming ? (
         <div className="confirm-box">
           <p>정말 삭제할까요? 삭제하면 되돌릴 수 없습니다.</p>
           <div className="form-actions">

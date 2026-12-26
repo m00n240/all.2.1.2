@@ -21,7 +21,7 @@ const toError = (error) => {
   if (!isFirebaseConfigured) {
     return new Error("Firebase 환경변수가 설정되지 않았습니다. (.env 또는 배포 사이트 설정 확인)");
   }
-  if (error?.code === "permission-denied") return new Error("권한이 없습니다. (Firestore 보안 규칙 확인)");
+  if (error?.code === "permission-denied") return new Error("권한이 없습니다. 로그인했는지 확인하세요.");
   if (error?.code === "unavailable") return new Error("네트워크 연결을 확인하세요.");
   return new Error(error?.message || "알 수 없는 오류가 발생했습니다.");
 };

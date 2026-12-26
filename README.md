@@ -5,7 +5,7 @@
 
 이 미션의 목표는 화면을 예쁘게 만드는 것보다 **"사용자 이벤트 → 상태 변화 → 렌더링 변화"** 흐름과 **컴포넌트 구조·데이터 흐름**을 React로 직접 구현하는 것입니다. 그래서 기능은 한 가지(기록)로 좁히고, 그 흐름을 분명하게 보여 주는 데 집중했습니다.
 
-- 배포 URL: (배포 후 입력)
+- 배포 URL: https://all-2-1-2.vercel.app
 - 저장소: https://github.com/m00n240/all.2.1.2
 
 ---
@@ -16,6 +16,7 @@
 2. **기록 목록:** 종류 필터, 별점 필터, 정렬(최신순/별점 높은 순), 제목 검색
 3. **기록 상세:** 수정, 삭제(한 번 더 확인)
 4. **홈:** 전체·영화·책 개수와 평균 별점, 최근 기록 3개
+5. **로그인:** 이메일로 회원가입·로그인·로그아웃. 보는 것은 누구나, 등록·수정·삭제는 로그인한 사람만
 
 ---
 
@@ -24,6 +25,7 @@
 - **React 18** (Vite로 생성·빌드)
 - **React Router v6**: 라우팅
 - **Firebase Cloud Firestore**: 원격 데이터베이스 (`firebase` SDK)
+- **Firebase Authentication**: 이메일·비밀번호 로그인
 - **JavaScript**, **순수 CSS** (CSS 변수)
 - **Vercel**: 배포
 
@@ -62,6 +64,7 @@ VITE_FIREBASE_APP_ID=
 
 - `.env`는 `.gitignore`에 들어 있어서 GitHub에 올라가지 않습니다.
 - 배포할 때는 Vercel 대시보드의 **Environment Variables**에 같은 6개 값을 등록합니다.
+- Firebase 콘솔 → Authentication → 로그인 방법에서 **이메일/비밀번호**를 켭니다.
 - Firestore 보안 규칙은 `firestore.rules` 내용을 Firebase 콘솔 → Firestore → 규칙 탭에 붙여 넣습니다.
 
 ### 저장되는 데이터 (Firestore `records` 컬렉션)
@@ -79,16 +82,17 @@ VITE_FIREBASE_APP_ID=
 
 ---
 
-## 4. 라우트 (6개)
+## 4. 라우트 (8개)
 
 - `/` 홈: 소개, 숫자 요약, 최근 기록 3개
 - `/records` 기록 목록: 종류·별점 필터, 정렬, 검색
-- `/records/new` 새 기록
+- `/records/new` 새 기록 (로그인 필요)
 - `/records/:id` 기록 상세: 주소의 id로 Firestore 문서 조회, 수정·삭제
-- `/records/:id/edit` 기록 수정
+- `/records/:id/edit` 기록 수정 (로그인 필요)
+- `/login` 로그인, `/signup` 회원가입
 - `*` Not Found
 
-모든 페이지는 공통 레이아웃(`Layout`: 헤더·메뉴·푸터) 안에 들어가고, 메뉴(기록 목록 / 새 기록)로 이동합니다. `vercel.json`의 rewrites 설정으로 배포 환경에서 `/records/abc` 같은 주소로 바로 들어가도 페이지가 열립니다.
+모든 페이지는 공통 레이아웃(`Layout`: 헤더·메뉴·푸터) 안에 들어가고, 메뉴(기록 목록 / 새 기록 / 로그인·로그아웃)로 이동합니다. `vercel.json`의 rewrites 설정으로 배포 환경에서 `/records/abc` 같은 주소로 바로 들어가도 페이지가 열립니다.
 
 ---
 
@@ -96,24 +100,26 @@ VITE_FIREBASE_APP_ID=
 
 ```
 src/
-├── main.jsx              ← 시작점 (BrowserRouter, ToastProvider로 감쌈)
+├── main.jsx              ← 시작점 (BrowserRouter, AuthProvider, ToastProvider로 감쌈)
 ├── App.jsx               ← 라우트 정의
 ├── pages/                ← 라우트 단위 화면 (주소 1개 = 페이지 1개)
 │   ├── HomePage.jsx
 │   ├── RecordListPage.jsx  RecordDetailPage.jsx  RecordNewPage.jsx  RecordEditPage.jsx
+│   ├── LoginPage.jsx  SignupPage.jsx
 │   └── NotFoundPage.jsx
 ├── components/           ← 재사용 UI 컴포넌트
-│   ├── Layout.jsx  Toast.jsx
+│   ├── Layout.jsx  Toast.jsx  ProtectedRoute.jsx
 │   ├── Button.jsx  Input.jsx  TextArea.jsx  Select.jsx  ChipGroup.jsx
 │   ├── Loading.jsx  ErrorState.jsx  EmptyState.jsx
 │   ├── StarRating.jsx  TypeBadge.jsx
-│   └── RecordCard.jsx  RecordList.jsx  RecordForm.jsx
+│   └── RecordCard.jsx  RecordList.jsx  RecordForm.jsx  AuthForm.jsx
 ├── hooks/                ← 커스텀 훅 (데이터 조회 + 로딩/에러 상태)
 │   ├── useRecords.js     ← 목록
 │   └── useRecord.js      ← 상세 (id)
 ├── lib/                  ← Firebase 연결, CRUD 함수, 검사 함수, 상수
-│   ├── firebase.js  recordApi.js  validate.js  constants.js
+│   ├── firebase.js  recordApi.js  authApi.js  validate.js  constants.js
 ├── context/
+│   ├── AuthContext.jsx   ← 전역 로그인 사용자 상태 (보너스)
 │   └── ToastContext.jsx  ← 전역 알림 상태 (보너스)
 └── styles/global.css
 ```
@@ -122,11 +128,11 @@ src/
 - **pages:** 주소마다 하나. 데이터를 불러오고 상태를 가진 컴포넌트입니다.
 - **components:** 받은 props대로 그리는 UI 조각입니다. 여러 페이지에서 다시 씁니다.
 - **hooks:** "데이터 요청 + 로딩/에러 상태" 로직을 페이지 밖으로 꺼냈습니다.
-- **lib:** Firebase와 통신하는 코드는 `recordApi.js` 한 곳에만 있습니다. 페이지는 Firestore 사용법을 몰라도 됩니다.
+- **lib:** Firebase와 통신하는 코드는 `recordApi.js`(데이터)와 `authApi.js`(로그인)에만 있습니다. 페이지는 Firestore 사용법을 몰라도 됩니다.
 
 ---
 
-## 6. 재사용 컴포넌트 (15개, 모두 props로 표시나 동작이 달라짐)
+## 6. 재사용 컴포넌트 (17개)
 
 - `Button` (variant, loading): 모양 변경, 진행 중이면 스피너 + 비활성화
 - `Input` / `TextArea` / `Select` (label, error, options): 라벨 + 입력 + 에러 문구 묶음 (`Select`는 글자 배열과 `{ value, label }` 배열 둘 다 받음)
@@ -136,7 +142,8 @@ src/
 - `TypeBadge` (type): 영화/책 배지, 종류마다 색이 다름
 - `RecordCard` (record) / `RecordList` (records): 기록 카드와 목록
 - `RecordForm` (initialValues, submitLabel, onSubmit, onCancel): 새 기록·수정 공용 폼
-- `Layout`, `Toast`: 공통 레이아웃과 알림
+- `AuthForm` (submitLabel, loadingLabel, isSignup, onSubmit): 로그인·회원가입 공용 폼, `isSignup`이면 비밀번호 확인 칸이 생김
+- `Layout`, `Toast`, `ProtectedRoute`: 공통 레이아웃, 알림, 로그인 확인
 
 로딩·에러·빈 상태는 페이지마다 따로 만들지 않고 `Loading`, `ErrorState`, `EmptyState`를 홈·목록·상세·수정 페이지가 함께 씁니다.
 
@@ -148,7 +155,7 @@ src/
 - **상태 끌어올리기:** 별점 값은 `RecordForm`이 가지고, `StarRating`에는 `value`와 `onChange`만 내려 줍니다. 별을 누르면 `onChange(4)`로 부모에게 알려 → 부모 state가 바뀌고 → 별이 다시 그려집니다. 마우스를 올렸을 때의 미리보기(`hover`)는 `StarRating`만 알면 되는 값이라 `StarRating` 안에 둡니다.
 - **목록·상세 데이터 + 로딩/에러:** 커스텀 훅 `useRecords()`, `useRecord(id)`가 데이터, `status`(loading/success/error/notfound), `error`를 관리합니다.
 - **필터 상태:** 목록 페이지가 종류·별점·정렬·검색어 state 4개를 가지고, `useMemo`로 거르고 정렬한 결과만 그립니다.
-- **전역 상태 (보너스):** `ToastContext`로 알림을 관리합니다. 어느 페이지에서든 `showToast("저장했어요")`를 부르면 화면 아래에 알림이 뜹니다.
+- **전역 상태 (보너스):** `AuthContext`로 로그인한 사용자(`user`)를, `ToastContext`로 알림을 관리합니다. 어느 페이지에서든 `showToast("저장했어요")`를 부르면 화면 아래에 알림이 뜹니다.
 
 ### useEffect와 데이터 요청
 
@@ -195,5 +202,9 @@ src/
 
 ## 11. 보너스
 
-- **전역 상태:** `ToastContext` (알림)
+- **전역 상태:** `AuthContext` (로그인 사용자), `ToastContext` (알림)
+- **인증:** Firebase Auth 이메일·비밀번호 로그인
+  - 로그인 흐름: 로그인 폼 제출 → `logIn()` → Firebase가 상태 변화를 알림 → `AuthContext`의 `user` 변경 → 메뉴와 페이지가 다시 그려짐
+  - 보호 라우트: `ProtectedRoute`가 `user`를 보고, 없으면 `/login`으로 보냄. 원래 가려던 주소를 기억했다가 로그인 후 돌아옴
+  - 화면에서 막는 것만으로는 부족해서 `firestore.rules`에서도 로그인한 사람만 쓰게 막음
 - **메모이제이션:** `useMemo` (필터·정렬 결과, 홈 요약, Context 값), `useCallback` (reload, showToast)

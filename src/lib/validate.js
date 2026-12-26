@@ -21,4 +21,15 @@ export const validateRecord = ({ title, type, rating, review, watchedAt }) => {
   return errors;
 };
 
+// 로그인/회원가입 폼 검사 (비밀번호 확인은 회원가입일 때만)
+export const validateAuth = ({ email, password, confirm }, isSignup) => {
+  const errors = {};
+  if (!email.trim()) errors.email = "이메일을 입력하세요.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors.email = "이메일 형식이 올바르지 않습니다.";
+  if (!password) errors.password = "비밀번호를 입력하세요.";
+  else if (password.length < 6) errors.password = "비밀번호는 6자 이상 입력하세요.";
+  if (isSignup && password !== confirm) errors.confirm = "비밀번호가 서로 다릅니다.";
+  return errors;
+};
+
 export const formatDate = (millis) => new Date(millis).toLocaleDateString("ko-KR");
