@@ -1,16 +1,20 @@
 // 기록 추가/수정 폼 (추가 페이지와 수정 페이지가 같이 씀)
 // props:
-//   initialValues : 처음 값 (새 기록은 빈 값, 수정은 기존 값)
-//   submitLabel   : 버튼 글자 ("기록하기" / "수정 저장")
+//   initialValues : 처음 값 (새 기록은 빈 값 + 고른 작품, 수정은 기존 값)
+//   submitLabel   : 버튼 글자 ("저장하기" / "수정 저장")
 //   onSubmit      : 검사를 통과하면 부를 함수 (Firebase에 저장, async)
 //   onCancel      : 취소 버튼 함수
 import { useState } from "react";
-import { REVIEW_MAX, TYPES } from "../lib/constants";
+import { getKeywords, KEYWORD_MAX, MOOD_MAX, MOODS, REVIEW_MAX, STATUSES, TYPES } from "../lib/constants";
 import { today, validateRecord } from "../lib/validate";
 import Button from "./Button";
+import ChipGroup from "./ChipGroup";
 import Input from "./Input";
+import PhotoField from "./PhotoField";
 import Select from "./Select";
+import SentenceHelper from "./SentenceHelper";
 import StarRating from "./StarRating";
+import StickerPicker from "./StickerPicker";
 import TextArea from "./TextArea";
 
 const RecordForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
@@ -21,13 +25,25 @@ const RecordForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
   const [submitting, setSubmitting] = useState(false); // 저장 중인지
   const [submitError, setSubmitError] = useState(""); // 저장 실패 문구
 
-  // 값 하나 바꾸기 → (제출 후라면) 바로 다시 검사
-  const update = (name, value) => {
-    const next = { ...values, [name]: value };
+  const isDone = values.status === "done";
+
+  // 값 바꾸기 → (제출 후라면) 바로 다시 검사. changes는 { 이름: 새 값 }
+  const update = (changes) => {
+    const next = { ...values, ...changes };
     setValues(next);
     if (submitted) setErrors(validateRecord(next));
   };
-  const handleChange = (event) => update(event.target.name, event.target.value);
+  const handleChange = (event) => update({ [event.target.name]: event.target.value });
+
+  // 종류가 바뀌면 키워드 보기도 달라지므로, 새 종류에 없는 키워드는 뺌
+  const handleTypeChange = (event) => {
+    const type = event.target.value;
+    const allowed = getKeywords(type).map((keyword) => keyword.value);
+    update({ type, keywords: values.keywords.filter((keyword) => allowed.includes(keyword)) });
+  };
+
+  // 빈칸 문장을 감상 글 맨 뒤에 붙임 (최대 글자 수까지만)
+  const addSentence = (sentence) => update({ review: [values.review.trim(), sentence].filter(Boolean).join("\n").slice(0, REVIEW_MAX) });
 
   // 제출: 새로고침 막기 → 검사 → 통과하면 저장
   const handleSubmit = async (event) => {
@@ -39,50 +55,47 @@ const RecordForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
 
     setSubmitting(true);
     setSubmitError("");
+    const record = { ...values, title: values.title.trim(), creator: values.creator.trim(), review: values.review.trim() };
+    // "보고 싶어요"는 아직 안 봤으니 감상 내용을 비워서 저장
+    const blank = { rating: 0, moods: [], keywords: [], review: "", watchedAt: "" };
     try {
-      await onSubmit({
-        title: values.title.trim(),
-        type: values.type,
-        rating: values.rating,
-        review: values.review.trim(),
-        watchedAt: values.watchedAt,
-      });
+      await onSubmit(isDone ? record : { ...record, ...blank });
     } catch (err) {
-      setSubmitError(err.message); // 실패하면 폼 위에 실패 사실을 보여 줌
+      setSubmitError(err.message); // 실패하면 버튼 위에 실패 사실을 보여 줌
       setSubmitting(false);
     }
   };
 
   return (
-    <form className="form" onSubmit={handleSubmit} noValidate>
-      {submitError && (
-        <p className="form-error" role="alert">
-          저장에 실패했습니다: {submitError}
-        </p>
-      )}
-      <Input label="제목" id="title" name="title" value={values.title} onChange={handleChange} error={errors.title} placeholder="예: 리틀 포레스트" />
-      <div className="field-row">
-        <Select label="종류" id="type" name="type" options={TYPES} placeholder="영화 / 책" value={values.type} onChange={handleChange} error={errors.type} />
-        <Input label="본 날짜 (선택)" id="watchedAt" name="watchedAt" type="date" max={today()} value={values.watchedAt} onChange={handleChange} error={errors.watchedAt} />
-      </div>
-      <StarRating value={values.rating} onChange={(rating) => update("rating", rating)} size="lg" error={errors.rating} />
-      <TextArea
-        label={`한 줄 감상 (${values.review.length}/${REVIEW_MAX})`}
-        id="review"
-        name="review"
-        rows="3"
-        value={values.review}
-        onChange={handleChange}
-        error={errors.review}
-        placeholder="예: 겨울에 보기 좋은 따뜻한 영화"
-      />
-      <div className="form-actions">
-        <Button type="submit" loading={submitting}>
-          {submitting ? "저장 중..." : submitLabel}
-        </Button>
-        <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>
-          취소
-        </Button>
+    <form className="form record-form" onSubmit={handleSubmit} noValidate>
+      <PhotoField title={values.title} type={values.type} image={values.image} onChange={(image) => update({ image })} />
+
+      <div className="form">
+        <ChipGroup label="기록 상태" options={STATUSES} value={values.status} onChange={(status) => update({ status })} />
+
+        <Input label="제목" id="title" name="title" value={values.title} onChange={handleChange} error={errors.title} />
+        <div className="field-row">
+          <Select label="종류" id="type" name="type" options={TYPES} value={values.type} onChange={handleTypeChange} error={errors.type} />
+          <Input label="감독·작가 (선택)" id="creator" name="creator" maxLength={100} value={values.creator} onChange={handleChange} />
+        </div>
+
+        {isDone && (
+          <>
+            <StarRating value={values.rating} onChange={(rating) => update({ rating })} size="lg" error={errors.rating} />
+            <StickerPicker label="어떤 기분이었나요?" options={MOODS} selected={values.moods} max={MOOD_MAX} onChange={(moods) => update({ moods })} />
+            <StickerPicker label="뭐가 좋았나요?" options={getKeywords(values.type)} selected={values.keywords} max={KEYWORD_MAX} onChange={(keywords) => update({ keywords })} />
+            <SentenceHelper onAdd={addSentence} />
+            <TextArea label={`감상 (선택, ${values.review.length}/${REVIEW_MAX})`} id="review" name="review" rows="4" value={values.review} onChange={handleChange} error={errors.review} placeholder="안 써도 괜찮아요" />
+            <Input label="본 날짜 (선택)" id="watchedAt" name="watchedAt" type="date" max={today()} value={values.watchedAt} onChange={handleChange} error={errors.watchedAt} />
+          </>
+        )}
+
+        {Object.keys(errors).length > 0 && <p className="form-error" role="alert">빠진 내용이 있어요. 빨간 글씨를 확인해 주세요.</p>}
+        {submitError && <p className="form-error" role="alert">저장에 실패했습니다: {submitError}</p>}
+        <div className="form-actions">
+          <Button type="submit" loading={submitting}>{submitting ? "저장 중..." : submitLabel}</Button>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={submitting}>취소</Button>
+        </div>
       </div>
     </form>
   );

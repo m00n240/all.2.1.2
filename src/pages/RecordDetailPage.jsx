@@ -5,11 +5,12 @@ import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import Loading from "../components/Loading";
+import Poster from "../components/Poster";
 import StarRating from "../components/StarRating";
 import TypeBadge from "../components/TypeBadge";
-import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useRecord } from "../hooks/useRecord";
+import { getType, MOODS } from "../lib/constants";
 import { deleteRecord } from "../lib/recordApi";
 import { formatDate } from "../lib/validate";
 
@@ -17,7 +18,6 @@ const RecordDetailPage = () => {
   const { id } = useParams(); // 주소 /records/abc → id = "abc"
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { user } = useAuth(); // 로그인한 사람에게만 수정/삭제 버튼을 보여 줌
   const { record, status, error, reload } = useRecord(id);
 
   const [confirming, setConfirming] = useState(false); // 삭제 확인 상자 보이기
@@ -29,8 +29,8 @@ const RecordDetailPage = () => {
     setDeleteError("");
     try {
       await deleteRecord(id);
-      showToast("기록을 삭제했어요.");
-      navigate("/records"); // 삭제 후 목록으로 → 목록이 새로 불러와짐
+      showToast("삭제했어요.");
+      navigate("/records", { replace: true }); // 삭제 후 목록으로 → 목록이 새로 불러와짐
     } catch (err) {
       setDeleteError(err.message);
       setDeleting(false);
@@ -46,43 +46,54 @@ const RecordDetailPage = () => {
       </EmptyState>
     );
 
-  const { title, type, rating, review, watchedAt, createdAt } = record;
+  const { title, type, creator, year, image, rating, review, watchedAt, createdAt } = record;
+  const isWish = record.status === "wish";
+  const moods = MOODS.filter((mood) => record.moods.includes(mood.value));
 
   return (
-    <article className="narrow detail">
-      <Link to="/records" className="back-link">← 기록 목록</Link>
-      <div className="detail-top">
+    <article className="detail">
+      <Poster title={title} type={type} image={image} size="large" />
+      <div className="detail-body">
         <TypeBadge type={type} />
-        <StarRating value={rating} size="lg" />
-      </div>
-      <h1 className="detail-title">{title}</h1>
-      <blockquote className="review-quote">{review}</blockquote>
-      <p className="detail-meta">
-        {watchedAt && <>본 날짜 {watchedAt.replaceAll("-", ". ")}. · </>}
-        기록한 날 {formatDate(createdAt)}
-      </p>
+        <h1>{title}</h1>
+        <p className="card-sub">{[creator, year].filter(Boolean).join(" · ")}</p>
 
-      {deleteError && <p className="form-error" role="alert">삭제에 실패했습니다: {deleteError}</p>}
+        {isWish ? (
+          <p>보고 싶어서 담아 둔 작품이에요.</p>
+        ) : (
+          <>
+            <StarRating value={rating} size="lg" />
+            {moods.length > 0 && (
+              <ul className="detail-moods">
+                {moods.map((mood) => <li key={mood.value}><span aria-hidden="true">{mood.emoji}</span>{mood.label}</li>)}
+              </ul>
+            )}
+            {record.keywords.length > 0 && <p className="detail-keywords">좋았던 점: {record.keywords.join(", ")}</p>}
+            {review && <blockquote className="review">{review}</blockquote>}
+          </>
+        )}
+        <p className="card-sub">
+          {watchedAt && `본 날짜 ${watchedAt.replaceAll("-", ". ")}. / `}저장한 날 {formatDate(createdAt)}
+        </p>
 
-      {/* 로그인 여부(user)와 confirming 상태에 따라 버튼이 바뀜 */}
-      {!user ? (
-        <p className="auth-guide">수정하거나 삭제하려면 <Link to="/login" state={{ from: `/records/${id}` }}>로그인</Link>하세요.</p>
-      ) : confirming ? (
-        <div className="confirm-box">
-          <p>정말 삭제할까요? 삭제하면 되돌릴 수 없습니다.</p>
-          <div className="form-actions">
-            <Button variant="danger" loading={deleting} onClick={handleDelete}>
-              {deleting ? "삭제 중..." : "삭제"}
-            </Button>
-            <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>취소</Button>
+        {deleteError && <p className="form-error" role="alert">삭제에 실패했습니다: {deleteError}</p>}
+        {/* confirming 상태에 따라 버튼이 바뀜 */}
+        {confirming ? (
+          <div className="confirm-box">
+            <p>정말 삭제할까요? 삭제하면 되돌릴 수 없습니다.</p>
+            <div className="form-actions">
+              <Button variant="danger" loading={deleting} onClick={handleDelete}>{deleting ? "삭제 중..." : "삭제"}</Button>
+              <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>취소</Button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="form-actions">
-          <Link to={`/records/${id}/edit`} className="btn btn-primary">수정</Link>
-          <Button variant="danger" onClick={() => setConfirming(true)}>삭제</Button>
-        </div>
-      )}
+        ) : (
+          <div className="form-actions">
+            {isWish && <Link to={`/records/${id}/edit`} state={{ finish: true }} className="btn btn-primary">{getType(type).verb}</Link>}
+            <Link to={`/records/${id}/edit`} className="btn btn-outline">수정</Link>
+            <Button variant="outline" onClick={() => setConfirming(true)}>삭제</Button>
+          </div>
+        )}
+      </div>
     </article>
   );
 };

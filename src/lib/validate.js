@@ -8,16 +8,17 @@ export const today = () => {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 };
 
-export const validateRecord = ({ title, type, rating, review, watchedAt }) => {
+export const validateRecord = ({ status, title, type, rating, review, watchedAt }) => {
   const errors = {};
   if (!title.trim()) errors.title = "제목을 입력하세요.";
   else if (title.trim().length > TITLE_MAX) errors.title = `제목은 ${TITLE_MAX}자 이하로 입력하세요.`;
-  if (!TYPES.some((item) => item.value === type)) errors.type = "영화인지 책인지 선택하세요.";
-  if (rating < 1 || rating > 5) errors.rating = "별점을 선택하세요.";
-  if (!review.trim()) errors.review = "한 줄 감상을 입력하세요.";
-  else if (review.trim().length < 2) errors.review = "감상은 2자 이상 입력하세요.";
-  else if (review.length > REVIEW_MAX) errors.review = `감상은 ${REVIEW_MAX}자 이하로 입력하세요.`;
-  if (watchedAt && watchedAt > today()) errors.watchedAt = "미래 날짜는 선택할 수 없습니다.";
+  if (!TYPES.some((item) => item.value === type)) errors.type = "종류를 선택하세요.";
+  if (review.trim().length > REVIEW_MAX) errors.review = `감상은 ${REVIEW_MAX}자 이하로 입력하세요.`;
+  // 별점과 날짜는 감상을 끝낸 작품만 검사 ("보고 싶어요"는 아직 안 봤으니까)
+  if (status === "done") {
+    if (rating < 1 || rating > 5) errors.rating = "별점을 선택하세요.";
+    if (watchedAt && watchedAt > today()) errors.watchedAt = "미래 날짜는 선택할 수 없습니다.";
+  }
   return errors;
 };
 

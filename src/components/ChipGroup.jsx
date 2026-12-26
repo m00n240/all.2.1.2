@@ -1,4 +1,4 @@
-// 동그란 선택 버튼 묶음 (종류 필터에 씀)
+// 동그란 선택 버튼 묶음, 하나만 고름 (종류 필터, 기록 상태에 씀)
 // props: options(보기: 글자 배열 또는 { value, label } 배열), value(선택된 값), onChange(바뀐 값을 부모에게 알려 주는 함수),
 //        allLabel(전체 버튼 글자, 있으면 "전체" 버튼이 생김), label(묶음 이름)
 const ChipGroup = ({ options, value, onChange, allLabel, label }) => (

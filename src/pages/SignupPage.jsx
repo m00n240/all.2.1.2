@@ -17,7 +17,7 @@ const SignupPage = () => {
   };
 
   if (loading) return <Loading />;
-  if (user) return <Navigate to={location.state?.from ?? "/records"} replace />;
+  if (user) return <Navigate to={location.state?.from ?? "/"} replace />;
 
   return (
     <section className="narrow">

@@ -1,21 +1,31 @@
 rules_version = '2';
-// Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에 붙여 넣고 게시하세요.
-// 읽기는 누구나, 등록·수정·삭제는 로그인한 사람만 가능
+// 내 기록은 나만 읽고 쓸 수 있음
 service cloud.firestore {
   match /databases/{database}/documents {
     match /records/{recordId} {
-      allow read: if true;
-      // 로그인했고(request.auth), 제목·종류·별점·감상이 올바른 형태일 때만 저장 가능
-      allow create, update: if request.auth != null
-        && request.resource.data.title is string
-        && request.resource.data.title.size() <= 50
-        && request.resource.data.type in ["movie", "book"]
-        && request.resource.data.rating is int
-        && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5
-        && request.resource.data.review is string
-        && request.resource.data.review.size() <= 100;
-      allow delete: if request.auth != null;
+      // 로그인한 사람이 이 기록의 주인인지
+      function isOwner(record) {
+        return request.auth != null && record.uid == request.auth.uid;
+      }
+      // 저장하려는 값이 올바른 모양인지
+      function isValid(record) {
+        return record.title is string && record.title.size() >= 1 && record.title.size() <= 100
+          && record.type in ["movie", "drama", "anime", "show", "book", "comic", "webtoon"]
+          && record.status in ["done", "wish"]
+          && record.rating is int && record.rating >= 0 && record.rating <= 5
+          && (record.status == "wish" || record.rating >= 1)
+          && record.moods is list && record.moods.size() <= 3
+          && record.keywords is list && record.keywords.size() <= 5
+          && record.review is string && record.review.size() <= 300
+          && record.image is string && record.image.size() <= 300000;
+      }
+
+      // 없는 기록(resource == null)을 열면 "없음"을 알려 주기 위해 허용
+      allow get: if request.auth != null && (resource == null || isOwner(resource.data));
+      allow list: if isOwner(resource.data);
+      allow create: if isOwner(request.resource.data) && isValid(request.resource.data);
+      allow update: if isOwner(resource.data) && isOwner(request.resource.data) && isValid(request.resource.data);
+      allow delete: if isOwner(resource.data);
     }
   }
 }

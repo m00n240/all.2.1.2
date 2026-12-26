@@ -18,7 +18,7 @@ const LoginPage = () => {
   };
 
   if (loading) return <Loading />;
-  if (user) return <Navigate to={from ?? "/records"} replace />;
+  if (user) return <Navigate to={from ?? "/"} replace />;
 
   return (
     <section className="narrow">
