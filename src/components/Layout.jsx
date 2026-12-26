@@ -1,5 +1,5 @@
 // 공통 레이아웃: 모든 페이지 위에 헤더/메뉴, 아래에 푸터
-// <Outlet />자리에 주소에 맞는 페이지가 들어감
+// <Outlet /> 자리에 주소에 맞는 페이지가 들어감
 import { NavLink, Outlet } from "react-router-dom";
 import Toast from "./Toast";
 
@@ -10,19 +10,10 @@ const Layout = () => (
   <>
     <header className="header">
       <nav className="nav">
-        <NavLink to="/" className="logo">
-          📒 스터디 로그
-        </NavLink>
+        <NavLink to="/" className="logo">봤어요</NavLink>
         <div className="nav-menu">
-          <NavLink to="/" end className={navClass}>
-            홈
-          </NavLink>
-          <NavLink to="/studies" end className={navClass}>
-            기록 목록
-          </NavLink>
-          <NavLink to="/studies/new" className={navClass}>
-            새 기록
-          </NavLink>
+          <NavLink to="/records" end className={navClass}>기록 목록</NavLink>
+          <NavLink to="/records/new" className={navClass}>새 기록</NavLink>
         </div>
       </nav>
     </header>

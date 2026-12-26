@@ -1,50 +1,50 @@
-// 홈 (/): 서비스 소개 + 요약 숫자 + 최근 기록 3개
+// 홈 (/): 소개 + 숫자 요약 + 최근 기록 3개
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import Loading from "../components/Loading";
-import StudyList from "../components/StudyList";
-import { useStudies } from "../hooks/useStudies";
+import RecordList from "../components/RecordList";
+import { useRecords } from "../hooks/useRecords";
 
 const HomePage = () => {
-  const { studies, status, error, reload } = useStudies();
+  const { records, status, error, reload } = useRecords();
 
-  // 총 공부 시간: studies가 바뀔 때만 다시 계산 (useMemo)
-  const totalMinutes = useMemo(() => studies.reduce((sum, study) => sum + study.minutes, 0), [studies]);
+  // records가 바뀔 때만 다시 계산 (useMemo)
+  const summary = useMemo(() => {
+    const movies = records.filter((record) => record.type === "movie").length;
+    const average = records.length ? records.reduce((sum, record) => sum + record.rating, 0) / records.length : 0;
+    return { total: records.length, movies, books: records.length - movies, average: average.toFixed(1) };
+  }, [records]);
 
   return (
     <section>
-      <div className="hero">
-        <h1>오늘 공부한 것을 기록해요</h1>
-        <p>과목, 시간, 배운 내용을 남기고 다시 꺼내 보는 공부 기록장입니다.</p>
-        <div className="hero-actions">
-          <Link to="/studies/new" className="btn btn-primary">새 기록 쓰기</Link>
-          <Link to="/studies" className="btn btn-outline">전체 기록 보기</Link>
-        </div>
+      <div className="intro">
+        <h1>본 것을 한 줄로 남겨요</h1>
+        <p>영화와 책을 보고 나서 별점과 한 줄 감상만 적어 두는 기록장이에요.</p>
+        <Link to="/records/new" className="btn btn-primary">+ 새 기록</Link>
       </div>
 
-      <h2 className="section-title">최근 기록</h2>
       {status === "loading" && <Loading />}
       {status === "error" && <ErrorState message={error} onRetry={reload} />}
-      {status === "success" && studies.length === 0 && (
+      {status === "success" && records.length === 0 && (
         <EmptyState message="표시할 데이터가 없습니다.">
-          <Link to="/studies/new" className="btn btn-primary">첫 기록 쓰기</Link>
+          <Link to="/records/new" className="btn btn-primary">첫 기록 남기기</Link>
         </EmptyState>
       )}
-      {status === "success" && studies.length > 0 && (
+      {status === "success" && records.length > 0 && (
         <>
-          <div className="stats">
-            <div className="stat">
-              <span className="stat-value">{studies.length}</span>
-              <span className="stat-label">기록 수</span>
-            </div>
-            <div className="stat">
-              <span className="stat-value">{totalMinutes}</span>
-              <span className="stat-label">총 공부 시간(분)</span>
-            </div>
+          <dl className="summary">
+            <div><dt>전체</dt><dd>{summary.total}</dd></div>
+            <div><dt>영화</dt><dd>{summary.movies}</dd></div>
+            <div><dt>책</dt><dd>{summary.books}</dd></div>
+            <div><dt>평균 별점</dt><dd>{summary.average}</dd></div>
+          </dl>
+          <div className="section-head">
+            <h2 className="section-title">최근 기록</h2>
+            <Link to="/records" className="text-link">전체 보기 →</Link>
           </div>
-          <StudyList studies={studies.slice(0, 3)} />
+          <RecordList records={records.slice(0, 3)} />
         </>
       )}
     </section>

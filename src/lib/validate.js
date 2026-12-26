@@ -1,14 +1,24 @@
-// 폼 유효성 검사: 칸마다 에러 문구를 담은 객체를 돌려줌 (문제없으면 빈 객체)
-export const validateStudy = ({ title, subject, content, minutes, studied_on }) => {
+// 기록 폼 검사: 칸마다 에러 문구를 담은 객체를 돌려줌 (문제없으면 빈 객체)
+import { REVIEW_MAX, TITLE_MAX, TYPES } from "./constants";
+
+// 오늘 날짜를 "2026-12-23" 형식으로 (내 컴퓨터 시간 기준)
+export const today = () => {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+};
+
+export const validateRecord = ({ title, type, rating, review, watchedAt }) => {
   const errors = {};
   if (!title.trim()) errors.title = "제목을 입력하세요.";
-  else if (title.trim().length > 50) errors.title = "제목은 50자 이하로 입력하세요.";
-  if (!subject) errors.subject = "과목을 선택하세요.";
-  if (!content.trim()) errors.content = "공부한 내용을 입력하세요.";
-  if (minutes === "" || Number(minutes) < 1) errors.minutes = "공부 시간을 1분 이상 입력하세요.";
-  if (!studied_on) errors.studied_on = "날짜를 선택하세요.";
+  else if (title.trim().length > TITLE_MAX) errors.title = `제목은 ${TITLE_MAX}자 이하로 입력하세요.`;
+  if (!TYPES.some((item) => item.value === type)) errors.type = "영화인지 책인지 선택하세요.";
+  if (rating < 1 || rating > 5) errors.rating = "별점을 선택하세요.";
+  if (!review.trim()) errors.review = "한 줄 감상을 입력하세요.";
+  else if (review.trim().length < 2) errors.review = "감상은 2자 이상 입력하세요.";
+  else if (review.length > REVIEW_MAX) errors.review = `감상은 ${REVIEW_MAX}자 이하로 입력하세요.`;
+  if (watchedAt && watchedAt > today()) errors.watchedAt = "미래 날짜는 선택할 수 없습니다.";
   return errors;
 };
 
-// 날짜를 "2026. 12. 20." 처럼 보여 줌
-export const formatDate = (value) => new Date(value).toLocaleDateString("ko-KR");
+export const formatDate = (millis) => new Date(millis).toLocaleDateString("ko-KR");

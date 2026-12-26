@@ -1,32 +1,34 @@
-// 상세 (/studies/:id): 주소의 id로 기록 하나를 불러와 보여 줌 + 수정/삭제
+// 기록 상세 (/records/:id): 주소의 id로 기록 하나를 불러와 보여 줌 + 수정/삭제
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button from "../components/Button";
 import EmptyState from "../components/EmptyState";
 import ErrorState from "../components/ErrorState";
 import Loading from "../components/Loading";
+import StarRating from "../components/StarRating";
+import TypeBadge from "../components/TypeBadge";
 import { useToast } from "../context/ToastContext";
-import { useStudy } from "../hooks/useStudy";
-import { deleteStudy } from "../lib/studyApi";
+import { useRecord } from "../hooks/useRecord";
+import { deleteRecord } from "../lib/recordApi";
 import { formatDate } from "../lib/validate";
 
-const StudyDetailPage = () => {
-  const { id } = useParams(); // 주소 /studies/3 → id = "3"
+const RecordDetailPage = () => {
+  const { id } = useParams(); // 주소 /records/abc → id = "abc"
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const { study, status, error, reload } = useStudy(id);
+  const { record, status, error, reload } = useRecord(id);
 
   const [confirming, setConfirming] = useState(false); // 삭제 확인 상자 보이기
-  const [deleting, setDeleting] = useState(false); // 삭제 중
+  const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   const handleDelete = async () => {
     setDeleting(true);
     setDeleteError("");
     try {
-      await deleteStudy(id);
+      await deleteRecord(id);
       showToast("기록을 삭제했어요.");
-      navigate("/studies"); // 삭제 후 목록으로 이동 → 목록이 새로 불러와짐
+      navigate("/records"); // 삭제 후 목록으로 → 목록이 새로 불러와짐
     } catch (err) {
       setDeleteError(err.message);
       setDeleting(false);
@@ -38,22 +40,25 @@ const StudyDetailPage = () => {
   if (status === "notfound")
     return (
       <EmptyState message="해당 기록을 찾을 수 없습니다.">
-        <Link to="/studies" className="btn btn-outline">목록으로</Link>
+        <Link to="/records" className="btn btn-outline">목록으로</Link>
       </EmptyState>
     );
 
-  const { title, subject, content, minutes, studied_on } = study;
+  const { title, type, rating, review, watchedAt, createdAt } = record;
 
   return (
-    <article className="detail">
-      <Link to="/studies" className="back-link">← 목록으로</Link>
-      <div className="card-top">
-        <span className="badge">{subject}</span>
-        <span className="card-date">{formatDate(studied_on)}</span>
+    <article className="narrow detail">
+      <Link to="/records" className="back-link">← 기록 목록</Link>
+      <div className="detail-top">
+        <TypeBadge type={type} />
+        <StarRating value={rating} size="lg" />
       </div>
       <h1 className="detail-title">{title}</h1>
-      <p className="card-meta">⏱ {minutes}분 공부</p>
-      <p className="detail-content">{content}</p>
+      <blockquote className="review-quote">{review}</blockquote>
+      <p className="detail-meta">
+        {watchedAt && <>본 날짜 {watchedAt.replaceAll("-", ". ")}. · </>}
+        기록한 날 {formatDate(createdAt)}
+      </p>
 
       {deleteError && <p className="form-error" role="alert">삭제에 실패했습니다: {deleteError}</p>}
 
@@ -65,14 +70,12 @@ const StudyDetailPage = () => {
             <Button variant="danger" loading={deleting} onClick={handleDelete}>
               {deleting ? "삭제 중..." : "삭제"}
             </Button>
-            <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>
-              취소
-            </Button>
+            <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>취소</Button>
           </div>
         </div>
       ) : (
         <div className="form-actions">
-          <Link to={`/studies/${id}/edit`} className="btn btn-primary">수정</Link>
+          <Link to={`/records/${id}/edit`} className="btn btn-primary">수정</Link>
           <Button variant="danger" onClick={() => setConfirming(true)}>삭제</Button>
         </div>
       )}
@@ -80,4 +83,4 @@ const StudyDetailPage = () => {
   );
 };
 
-export default StudyDetailPage;
+export default RecordDetailPage;
