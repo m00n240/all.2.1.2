@@ -2,6 +2,7 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import FavoritesPage from "./pages/FavoritesPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -18,6 +19,7 @@ const App = () => (
       <Route path="/" element={<HomePage />} />
       <Route path="/picks" element={<PickListPage />} />
       <Route path="/picks/:id" element={<PickDetailPage />} />
+      <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       {/* 보호 라우트: 로그인해야 들어갈 수 있는 페이지 */}

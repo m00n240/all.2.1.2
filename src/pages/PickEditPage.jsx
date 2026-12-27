@@ -33,13 +33,13 @@ const PickEditPage = () => {
       </EmptyState>
     );
 
-  // 폼에서 쓰는 항목만 꺼냄 (id, uid, 저장 시간은 폼에서 바꾸지 않음)
-  const { type, title, creator, image, imageSource, moods, intro } = { ...EMPTY_PICK, ...pick };
+  // 폼에서 쓰는 항목만 꺼냄 (EMPTY_PICK에 있는 이름만). 예전 작품에 없는 항목은 빈 값으로 채움
+  const initialValues = Object.fromEntries(Object.entries(EMPTY_PICK).map(([name, empty]) => [name, pick[name] ?? empty]));
 
   return (
     <section>
       <h1>작품 수정</h1>
-      <PickForm initialValues={{ type, title, creator, image, imageSource, moods, intro }} submitLabel="수정 저장" onSubmit={handleUpdate} onCancel={() => navigate(`/picks/${id}`)} />
+      <PickForm initialValues={initialValues} submitLabel="수정 저장" onSubmit={handleUpdate} onCancel={() => navigate(`/picks/${id}`)} />
     </section>
   );
 };

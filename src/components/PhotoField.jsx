@@ -1,10 +1,10 @@
 // 포스터 미리보기 + 사진 넣기 (파일 고르기 또는 복사한 이미지를 Cmd+V로 붙여넣기)
-// props: title, type, image(지금 사진), onChange(새 사진을 부모에게 알려 주는 함수)
+// props: title, moods, image(지금 사진), onChange(새 사진을 부모에게 알려 주는 함수)
 import { useEffect, useState } from "react";
 import { shrinkImage } from "../lib/image";
 import Poster from "./Poster";
 
-const PhotoField = ({ title, type, image, onChange }) => {
+const PhotoField = ({ title, moods, image, onChange }) => {
   const [error, setError] = useState("");
 
   const addPhoto = async (file) => {
@@ -31,7 +31,7 @@ const PhotoField = ({ title, type, image, onChange }) => {
 
   return (
     <div className="photo-field">
-      <Poster title={title} type={type} image={image} size="large" />
+      <Poster title={title} moods={moods} image={image} />
       <div className="photo-actions">
         <label className="btn btn-outline btn-small">
           {image ? "사진 바꾸기" : "사진 올리기"}

@@ -8,9 +8,10 @@ export const ToastProvider = ({ children }) => {
   const [toast, setToast] = useState(null); // { message, type } 또는 null
 
   const showToast = useCallback((message, type = "success") => {
-    setToast({ message, type, key: Date.now() });
-    // 2.5초 뒤 자동으로 사라짐
-    setTimeout(() => setToast(null), 2500);
+    const next = { message, type, key: Date.now() };
+    setToast(next);
+    // 2.5초 뒤 자동으로 사라짐 (그 사이 새 알림이 떴으면 새 알림은 그대로 둠)
+    setTimeout(() => setToast((current) => (current === next ? null : current)), 2500);
   }, []);
 
   // useMemo: toast가 바뀔 때만 새 객체를 만들어 불필요한 리렌더링을 줄임

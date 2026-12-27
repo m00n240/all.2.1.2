@@ -5,7 +5,7 @@
 //   onSubmit      : 검사를 통과하면 부를 함수 (Firebase에 저장, async)
 //   onCancel      : 취소 버튼 함수
 import { useState } from "react";
-import { INTRO_MAX, MOOD_MAX, MOODS, TYPES } from "../lib/constants";
+import { INTRO_MAX, MOOD_MAX, MOODS, REASON_MAX, TYPES } from "../lib/constants";
 import { validatePick } from "../lib/validate";
 import Button from "./Button";
 import Input from "./Input";
@@ -46,6 +46,9 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
         title: values.title.trim(),
         creator: values.creator.trim(),
         imageSource: values.image ? values.imageSource.trim() : "", // 사진이 없으면 출처도 비움
+        year: values.year.trim(),
+        genre: values.genre.trim(),
+        reason: values.reason.trim(),
         intro: values.intro.trim(),
       });
     } catch (err) {
@@ -57,7 +60,7 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
   return (
     <form className="form pick-form" onSubmit={handleSubmit} noValidate>
       <div className="form">
-        <PhotoField title={values.title} type={values.type} image={values.image} onChange={(image) => update("image", image)} />
+        <PhotoField title={values.title} moods={values.moods} image={values.image} onChange={(image) => update("image", image)} />
         {values.image && <Input label="사진 출처" id="imageSource" name="imageSource" value={values.imageSource} onChange={handleChange} error={errors.imageSource} placeholder="예: 쇼박스 공식 포스터" />}
       </div>
 
@@ -67,7 +70,12 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
           <Select label="종류" id="type" name="type" options={TYPES} value={values.type} onChange={handleChange} />
           <Input label="감독·작가 (선택)" id="creator" name="creator" maxLength={100} value={values.creator} onChange={handleChange} />
         </div>
-        <StickerPicker label="이럴 때 보면 좋아요" options={MOODS} selected={values.moods} max={MOOD_MAX} onChange={(moods) => update("moods", moods)} error={errors.moods} />
+        <div className="field-row">
+          <Input label="나온 해 (선택)" id="year" name="year" inputMode="numeric" value={values.year} onChange={handleChange} error={errors.year} placeholder="예: 2019" />
+          <Input label="장르 (선택)" id="genre" name="genre" value={values.genre} onChange={handleChange} error={errors.genre} placeholder="예: 코미디" />
+        </div>
+        <StickerPicker label="어울리는 기분" options={MOODS} selected={values.moods} max={MOOD_MAX} onChange={(moods) => update("moods", moods)} error={errors.moods} />
+        <TextArea label={`추천하는 이유 (선택, ${values.reason.length}/${REASON_MAX})`} id="reason" name="reason" rows="2" value={values.reason} onChange={handleChange} error={errors.reason} placeholder="어떤 날 보면 좋은지 한두 문장으로 적어 주세요" />
         <TextArea label={`작품 소개 (${values.intro.length}/${INTRO_MAX})`} id="intro" name="intro" rows="6" value={values.intro} onChange={handleChange} error={errors.intro} placeholder="어떤 이야기인지 짧게 소개해 주세요" />
 
         {submitError && <p className="form-error" role="alert">저장에 실패했습니다: {submitError}</p>}
