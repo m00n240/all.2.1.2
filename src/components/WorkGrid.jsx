@@ -1,4 +1,4 @@
-// 작품 목록: 검색 결과와 추천작이 같이 씀
+// 작품 목록: 검색 결과와 인기작
 // props: works(작품 배열), renderActions(작품마다 아래에 넣을 버튼을 만들어 주는 함수)
 import Poster from "./Poster";
 

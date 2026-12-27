@@ -1,24 +1,14 @@
-// 기록 폼 검사: 칸마다 에러 문구를 담은 객체를 돌려줌 (문제없으면 빈 객체)
-import { REVIEW_MAX, TITLE_MAX, TYPES } from "./constants";
+// 폼 검사: 칸마다 에러 문구를 담은 객체를 돌려줌 (문제없으면 빈 객체)
+import { REASON_MAX, REASON_MIN, TITLE_MAX } from "./constants";
 
-// 오늘 날짜를 "2026-12-23" 형식으로 (내 컴퓨터 시간 기준)
-export const today = () => {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
-
-export const validateRecord = ({ status, title, type, rating, review, watchedAt }) => {
+export const validatePick = ({ title, rating, moods, reason }) => {
   const errors = {};
   if (!title.trim()) errors.title = "제목을 입력하세요.";
   else if (title.trim().length > TITLE_MAX) errors.title = `제목은 ${TITLE_MAX}자 이하로 입력하세요.`;
-  if (!TYPES.some((item) => item.value === type)) errors.type = "종류를 선택하세요.";
-  if (review.trim().length > REVIEW_MAX) errors.review = `감상은 ${REVIEW_MAX}자 이하로 입력하세요.`;
-  // 별점과 날짜는 감상을 끝낸 작품만 검사 ("보고 싶어요"는 아직 안 봤으니까)
-  if (status === "done") {
-    if (rating < 1 || rating > 5) errors.rating = "별점을 선택하세요.";
-    if (watchedAt && watchedAt > today()) errors.watchedAt = "미래 날짜는 선택할 수 없습니다.";
-  }
+  if (rating < 1) errors.rating = "별점을 선택하세요.";
+  if (moods.length === 0) errors.moods = "언제 보면 좋은지 하나 이상 골라 주세요.";
+  if (reason.trim().length < REASON_MIN) errors.reason = `추천 이유를 ${REASON_MIN}자 이상 입력하세요.`;
+  else if (reason.trim().length > REASON_MAX) errors.reason = `추천 이유는 ${REASON_MAX}자 이하로 입력하세요.`;
   return errors;
 };
 

@@ -1,4 +1,4 @@
-// 작품 고르기: 종류를 고르고 제목을 검색 → 결과에서 하나를 고름
+// 작품 찾기: 종류를 고르고 제목을 검색 → 결과에서 하나를 고름
 // props: onPick(고른 작품을 부모에게 알려 주는 함수), onManual(직접 입력을 눌렀을 때, 종류와 제목을 넘김)
 import { useState } from "react";
 import { useWorks } from "../hooks/useWorks";
@@ -10,7 +10,7 @@ import ErrorState from "./ErrorState";
 import Loading from "./Loading";
 import WorkGrid from "./WorkGrid";
 
-const WorkPicker = ({ onPick, onManual }) => {
+const WorkSearch = ({ onPick, onManual }) => {
   const [type, setType] = useState("movie");
   const [keyword, setKeyword] = useState("");
   const { works, status, error, reload } = useWorks(type, keyword);
@@ -42,4 +42,4 @@ const WorkPicker = ({ onPick, onManual }) => {
   );
 };
 
-export default WorkPicker;
+export default WorkSearch;

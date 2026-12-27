@@ -1,10 +1,10 @@
-// 커스텀 훅: 기록 "하나(상세)" 데이터 + 로딩/에러/없음 상태
+// 커스텀 훅: 추천 "하나(상세)" 데이터 + 로딩/에러/없음 상태
 // id가 바뀌면 다시 불러옴 (의존성 [id])
 import { useCallback, useEffect, useState } from "react";
-import { fetchRecord } from "../lib/recordApi";
+import { fetchPick } from "../lib/pickApi";
 
-export const useRecord = (id) => {
-  const [record, setRecord] = useState(null);
+export const usePick = (id) => {
+  const [pick, setPick] = useState(null);
   const [status, setStatus] = useState("loading"); // "loading" | "success" | "error" | "notfound"
   const [error, setError] = useState(null);
 
@@ -12,8 +12,8 @@ export const useRecord = (id) => {
     setStatus("loading");
     setError(null);
     try {
-      const data = await fetchRecord(id);
-      setRecord(data);
+      const data = await fetchPick(id);
+      setPick(data);
       setStatus(data ? "success" : "notfound");
     } catch (err) {
       setError(err.message);
@@ -26,5 +26,5 @@ export const useRecord = (id) => {
     reload();
   }, [reload]);
 
-  return { record, status, error, reload };
+  return { pick, status, error, reload };
 };

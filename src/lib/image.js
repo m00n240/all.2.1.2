@@ -1,5 +1,5 @@
 // 사진 줄이기: 고른 사진을 가로 400px로 줄여서 글자(data URL)로 바꿈
-// 이렇게 하면 따로 사진 저장소 없이 기록과 함께 Firestore에 저장할 수 있음 (기록 하나는 1MB까지)
+// 이렇게 하면 따로 사진 저장소 없이 추천과 함께 Firestore에 저장할 수 있음 (문서 하나는 1MB까지)
 const MAX_WIDTH = 400;
 const MAX_HEIGHT = 800;
 const MAX_LENGTH = 300000; // firestore.rules의 제한과 같은 값

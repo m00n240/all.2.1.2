@@ -1,6 +1,6 @@
-// 여러 개 고르는 버튼 묶음 (감정 스티커와 키워드가 같이 씀)
-// props: label(묶음 이름), options([{ value, label, emoji }]), selected(고른 값 배열), max(최대 개수), onChange(새 배열을 부모에게 알림)
-const StickerPicker = ({ label, options, selected, max, onChange }) => {
+// 여러 개 고르는 버튼 묶음 ("이럴 때 추천해요"에 씀)
+// props: label(묶음 이름), options([{ value, label, emoji }]), selected(고른 값 배열), max(최대 개수), onChange(새 배열을 부모에게 알림), error(에러 문구)
+const StickerPicker = ({ label, options, selected, max, onChange, error }) => {
   const isFull = selected.length >= max;
 
   // 이미 고른 것을 누르면 빼고, 아니면 더함
@@ -21,6 +21,7 @@ const StickerPicker = ({ label, options, selected, max, onChange }) => {
           );
         })}
       </div>
+      {error && <p className="field-error">{error}</p>}
     </div>
   );
 };

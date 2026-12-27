@@ -2,17 +2,13 @@
 // 브라우저 → /api/works → TMDB·카카오 순서로 물어봄
 // 왜 필요한가: 브라우저 코드는 누구나 볼 수 있어서, 비밀 키를 이쪽(서버)에만 두려고
 //
-// 사용법: /api/works?type=movie&q=기생충  (q가 없으면 인기작·추천작)
+// 사용법: /api/works?type=movie&q=기생충  (q가 없으면 인기작)
 // 결과:   { works: [{ id, type, title, creator, year, image }] }
 
 const POSTER = "https://image.tmdb.org/t/p/w500";
-const ANIMATION = 16; // TMDB의 애니메이션 장르 번호
 
-// 책은 인기작 목록을 주는 곳이 없어서, 추천할 제목을 직접 정해 둠
-const BOOK_PICKS = {
-  book: ["아몬드", "불편한 편의점", "소년이 온다", "달러구트 꿈 백화점", "데미안", "모순", "어린 왕자", "채식주의자"],
-  comic: ["슬램덩크", "원피스", "귀멸의 칼날", "주술회전", "진격의 거인", "하이큐", "체인소 맨", "명탐정 코난"],
-};
+// 만화는 인기작 목록을 주는 곳이 없어서, 보여 줄 제목을 직접 정해 둠
+const COMIC_PICKS = ["슬램덩크", "원피스", "귀멸의 칼날", "주술회전", "진격의 거인", "하이큐", "체인소 맨", "명탐정 코난"];
 
 // TMDB에 물어보기. 짧은 키(API 키)와 긴 키(액세스 토큰) 둘 다 쓸 수 있음
 const askTmdb = async (path, params) => {
@@ -42,21 +38,19 @@ const askKakao = async (query, size) => {
 const fromTmdb = (type) => (item) => ({
   id: `${type}-${item.id}`,
   type,
-  title: item.title ?? item.name, // 영화는 title, TV는 name
+  title: item.title ?? item.name, // 영화는 title, 드라마는 name
   creator: "",
   year: (item.release_date ?? item.first_air_date ?? "").slice(0, 4),
   image: item.poster_path ? POSTER + item.poster_path : "",
 });
-const fromKakao = (type) => (item) => ({
-  id: `${type}-${item.isbn || item.url}`,
-  type,
+const fromKakao = (item) => ({
+  id: `comic-${item.isbn || item.url}`,
+  type: "comic",
   title: item.title,
   creator: item.authors.join(", "),
   year: (item.datetime ?? "").slice(0, 4),
   image: item.thumbnail ?? "",
 });
-
-const isAnimation = (item) => item.genre_ids?.includes(ANIMATION);
 
 // 종류마다 어디에 어떻게 물어볼지
 const findWorks = async (type, q) => {
@@ -64,27 +58,19 @@ const findWorks = async (type, q) => {
     const items = q ? await askTmdb("/search/movie", { query: q }) : await askTmdb("/movie/popular", { region: "KR" });
     return items.map(fromTmdb(type));
   }
-  if (type === "anime") {
-    // 애니는 영화와 TV 양쪽에 있어서 둘 다 찾고 애니 장르만 남김
+  if (type === "drama") {
+    // 인기작은 한국 드라마만 (애니메이션 16, 리얼리티 10764, 토크쇼 10767 장르는 뺌)
     const items = q
-      ? (await askTmdb("/search/multi", { query: q })).filter(isAnimation)
-      : await askTmdb("/discover/tv", { with_genres: ANIMATION, with_original_language: "ja", sort_by: "popularity.desc" });
+      ? await askTmdb("/search/tv", { query: q })
+      : await askTmdb("/discover/tv", { with_origin_country: "KR", without_genres: "16,10764,10767", sort_by: "popularity.desc" });
     return items.map(fromTmdb(type));
   }
-  if (type === "drama" || type === "show") {
-    // 10764 = 리얼리티, 10767 = 토크쇼. 드라마는 이것들을 빼고, 예능은 이것들만
-    const genres = type === "drama" ? { without_genres: "16,10764,10767" } : { with_genres: "10764|10767" };
-    const items = q
-      ? (await askTmdb("/search/tv", { query: q })).filter((item) => !isAnimation(item))
-      : await askTmdb("/discover/tv", { with_origin_country: "KR", sort_by: "popularity.desc", ...genres });
-    return items.map(fromTmdb(type));
-  }
-  // 책, 만화
-  const items = q ? await askKakao(q, 20) : (await Promise.all(BOOK_PICKS[type].map((title) => askKakao(title, 1)))).flat();
-  return items.map(fromKakao(type));
+  // 만화
+  const items = q ? await askKakao(q, 20) : (await Promise.all(COMIC_PICKS.map((title) => askKakao(title, 1)))).flat();
+  return items.map(fromKakao);
 };
 
-const TYPES = ["movie", "drama", "anime", "show", "book", "comic"];
+const TYPES = ["movie", "drama", "comic"]; // 웹툰은 검색해 주는 곳이 없음
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url, "http://localhost");

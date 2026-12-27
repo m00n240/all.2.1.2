@@ -1,28 +1,23 @@
 rules_version = '2';
-// 내 기록은 나만 읽고 쓸 수 있음
+// 추천은 누구나 읽고, 쓰기는 로그인한 사람이 자기 것만
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /records/{recordId} {
-      // 로그인한 사람이 이 기록의 주인인지
-      function isOwner(record) {
-        return request.auth != null && record.uid == request.auth.uid;
+    match /picks/{pickId} {
+      // 로그인한 사람이 이 추천을 쓴 사람인지
+      function isOwner(pick) {
+        return request.auth != null && pick.uid == request.auth.uid;
       }
       // 저장하려는 값이 올바른 모양인지
-      function isValid(record) {
-        return record.title is string && record.title.size() >= 1 && record.title.size() <= 100
-          && record.type in ["movie", "drama", "anime", "show", "book", "comic", "webtoon"]
-          && record.status in ["done", "wish"]
-          && record.rating is int && record.rating >= 0 && record.rating <= 5
-          && (record.status == "wish" || record.rating >= 1)
-          && record.moods is list && record.moods.size() <= 3
-          && record.keywords is list && record.keywords.size() <= 5
-          && record.review is string && record.review.size() <= 300
-          && record.image is string && record.image.size() <= 300000;
+      function isValid(pick) {
+        return pick.title is string && pick.title.size() >= 1 && pick.title.size() <= 100
+          && pick.type in ["movie", "drama", "comic", "webtoon"]
+          && pick.rating is int && pick.rating >= 1 && pick.rating <= 5
+          && pick.moods is list && pick.moods.size() >= 1 && pick.moods.size() <= 2
+          && pick.reason is string && pick.reason.size() >= 5 && pick.reason.size() <= 200
+          && pick.image is string && pick.image.size() <= 300000;
       }
 
-      // 없는 기록(resource == null)을 열면 "없음"을 알려 주기 위해 허용
-      allow get: if request.auth != null && (resource == null || isOwner(resource.data));
-      allow list: if isOwner(resource.data);
+      allow read: if true;
       allow create: if isOwner(request.resource.data) && isValid(request.resource.data);
       allow update: if isOwner(resource.data) && isOwner(request.resource.data) && isValid(request.resource.data);
       allow delete: if isOwner(resource.data);
