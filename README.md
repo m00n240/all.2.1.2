@@ -12,8 +12,8 @@
 
 1. **골라 줘:** 기분을 고르고 버튼을 누르면 추천 하나를 뽑아 줌
 2. **추천 목록:** 종류·기분·내가 쓴 것 필터, 정렬, 제목 검색
-3. **추천하기:** 제목을 검색해서 고르면 포스터가 자동으로 들어감. 없는 작품은 직접 입력하고 사진을 올릴 수 있음
-4. **추천 상세:** 내가 쓴 추천이면 수정·삭제
+3. **추천하기:** 제목, 기분, 별점, 추천 이유를 적고 사진을 올림. 사진을 올리면 출처를 꼭 적어야 함
+4. **추천 상세:** 내가 쓴 추천이면 별을 눌러 바로 별점을 바꾸고, 수정·삭제할 수 있음
 5. **회원가입·로그인·로그아웃**
 
 ---
@@ -22,8 +22,7 @@
 
 - **React 18** (Vite), **React Router v6**
 - **Firebase Cloud Firestore** (데이터), **Firebase Authentication** (이메일 로그인)
-- **Vercel** (배포, 검색 키를 숨기는 작은 서버 함수 `api/works.js`)
-- **TMDB API** (영화·드라마·애니 정보와 포스터)
+- **Vercel** (배포)
 - **JavaScript**, **순수 CSS** (CSS 변수)
 
 ---
@@ -48,12 +47,9 @@ npm run dev
 npm run build
 ```
 
-**환경변수 7개** (배포할 때는 Vercel의 Environment Variables에 똑같이 등록)
+**환경변수 6개** (배포할 때는 Vercel의 Environment Variables에 똑같이 등록)
 
 - `VITE_FIREBASE_...` 6개: Firebase 콘솔 → 프로젝트 설정 → 내 앱 → `firebaseConfig`
-- `TMDB_KEY`: TMDB 계정 설정 → API
-
-`TMDB_KEY`는 비밀 키라서 `VITE_`를 붙이지 않습니다. `VITE_`가 붙은 값은 브라우저 코드에 들어가 누구나 볼 수 있기 때문입니다. 이 키가 없어도 직접 입력으로 추천할 수 있습니다.
 
 **Firebase 콘솔 설정**
 - Authentication → 로그인 방법에서 **이메일/비밀번호** 켜기
@@ -76,14 +72,13 @@ npm run build
 ## 5. 폴더 구조
 
 ```
-api/works.js     ← 작품 검색 서버 함수 (비밀 키를 숨기는 창구)
 src/
 ├── main.jsx     ← 시작점 (Provider로 감쌈)
 ├── App.jsx      ← 라우트 정의
 ├── pages/       ← 라우트 단위 화면 (주소 1개 = 페이지 1개)
 ├── components/  ← 재사용 UI 컴포넌트
-├── hooks/       ← usePicks(목록), usePick(상세), useWorks(작품 검색)
-├── lib/         ← pickApi(CRUD), authApi(로그인), workApi(검색), validate(검사),
+├── hooks/       ← usePicks(목록), usePick(상세)
+├── lib/         ← pickApi(CRUD), authApi(로그인), validate(검사),
 │                  image(사진 줄이기), constants, firebase
 ├── context/     ← 전역 상태: AuthContext(로그인 사용자), ToastContext(알림)
 └── styles/global.css
@@ -103,7 +98,7 @@ src/
 - `Loading`, `ErrorState`, `EmptyState`: 로딩·에러·빈 상태를 모든 페이지가 같이 씀
 - `Poster`(사진이 없으면 색 표지), `StarRating`(고르기/보기 겸용), `TypeBadge`
 - `PickCard`, `PickList`, `PickForm`(추가·수정 공용), `PhotoField`
-- `WorkSearch`, `WorkGrid`, `AuthForm`(로그인·회원가입 공용)
+- `AuthForm`(로그인·회원가입 공용)
 
 ---
 
@@ -111,14 +106,13 @@ src/
 
 - **폼 입력 (controlled input):** `PickForm`의 `values` state
 - **상태 끌어올리기:** 별점과 기분 값은 `PickForm`이 가지고, `StarRating`과 `StickerPicker`에는 값과 `onChange`만 내려 줌
-- **목록·상세·검색 데이터 + 로딩/에러:** 커스텀 훅 `usePicks()`, `usePick(id)`, `useWorks(type, keyword)`
+- **목록·상세 데이터 + 로딩/에러:** 커스텀 훅 `usePicks()`, `usePick(id)`
 - **전역 상태:** 로그인 사용자, 알림
 
 ### useEffect와 데이터 요청
 
 - `usePicks()`: 화면이 처음 나타날 때 한 번 요청
 - `usePick(id)`: 주소의 `id`가 바뀔 때 요청
-- `useWorks(type, keyword)`: 종류나 검색어가 바뀔 때 요청. 글자를 멈춘 뒤 0.4초 기다리고, 늦게 온 옛날 결과는 정리 함수로 버림
 
 ---
 
@@ -126,7 +120,7 @@ src/
 
 1. **"골라 줘" 클릭** → `chosen` 변경 → 뽑힌 추천 카드가 나타남
 2. **기분 선택** → `mood` 변경 → 후보 개수가 바뀜
-3. **별 클릭** → `rating` 변경 → 그 개수만큼 별이 채워짐
+3. **별 클릭** → `rating` 변경 → 그 개수만큼 별이 채워짐 (상세에서는 바로 저장됨)
 4. **필터·정렬·검색 변경** → `useMemo`로 거른 목록이 다시 그려짐
 5. **저장 성공** → 알림 표시 + 상세로 이동
 
@@ -140,7 +134,6 @@ src/
 
 ---
 
-## 10. 데이터 출처
+## 10. 사진 출처
 
-- This product uses the TMDB API but is not endorsed or certified by TMDB.
-- 비상업용 학습 프로젝트입니다.
+- 사진 출처는 추천마다 상세 페이지에 적어 둡니다. 비상업용 학습 프로젝트입니다.

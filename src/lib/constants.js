@@ -29,6 +29,7 @@ export const SORTS = [
 ];
 
 export const TITLE_MAX = 100;
+export const SOURCE_MAX = 100; // 사진 출처 최대 글자 수
 export const REASON_MIN = 5;
 export const REASON_MAX = 200;
 
@@ -37,8 +38,8 @@ export const EMPTY_PICK = {
   type: "movie",
   title: "",
   creator: "", // 감독·작가 (선택)
-  year: "",
-  image: "", // 포스터 주소 또는 직접 올린 사진
+  image: "", // 직접 올린 사진
+  imageSource: "", // 사진 출처 (사진이 있으면 필수)
   rating: 0, // 0 = 아직 안 고름
   moods: [],
   reason: "", // 추천 이유

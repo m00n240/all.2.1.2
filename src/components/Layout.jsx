@@ -8,8 +8,6 @@ import { logOut } from "../lib/authApi";
 import { SITE_NAME } from "../lib/constants";
 import Toast from "./Toast";
 
-const TMDB_LOGO = "https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg";
-
 // NavLink는 현재 주소와 같으면 isActive가 true → 메뉴에 강조 표시
 const navClass = ({ isActive }) => (isActive ? "nav-link active" : "nav-link");
 
@@ -57,10 +55,7 @@ const Layout = () => {
         <Outlet />
       </main>
       <footer className="footer">
-        <p className="footer-credit">
-          <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={TMDB_LOGO} alt="TMDB" width="92" /></a>
-          <span>This product uses the TMDB API but is not endorsed or certified by TMDB.<br />학습용 비상업 프로젝트</span>
-        </p>
+        <p>학습용 비상업 프로젝트입니다. 사진의 권리는 각 출처에 있습니다.</p>
         <p>© 2026 문지영 · 코디세이 미션 1-2</p>
       </footer>
       <Toast />

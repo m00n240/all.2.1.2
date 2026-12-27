@@ -26,5 +26,5 @@ export const usePick = (id) => {
     reload();
   }, [reload]);
 
-  return { pick, status, error, reload };
+  return { pick, setPick, status, error, reload };
 };

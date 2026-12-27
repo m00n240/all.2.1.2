@@ -34,12 +34,12 @@ const PickEditPage = () => {
     );
 
   // 폼에서 쓰는 항목만 꺼냄 (id, uid, 저장 시간은 폼에서 바꾸지 않음)
-  const { type, title, creator, year, image, rating, moods, reason } = { ...EMPTY_PICK, ...pick };
+  const { type, title, creator, image, imageSource, rating, moods, reason } = { ...EMPTY_PICK, ...pick };
 
   return (
     <section>
       <h1>추천 수정</h1>
-      <PickForm initialValues={{ type, title, creator, year, image, rating, moods, reason }} submitLabel="수정 저장" onSubmit={handleUpdate} onCancel={() => navigate(`/picks/${id}`)} />
+      <PickForm initialValues={{ type, title, creator, image, imageSource, rating, moods, reason }} submitLabel="수정 저장" onSubmit={handleUpdate} onCancel={() => navigate(`/picks/${id}`)} />
     </section>
   );
 };

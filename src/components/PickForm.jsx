@@ -1,6 +1,6 @@
 // 추천 추가/수정 폼 (추가 페이지와 수정 페이지가 같이 씀)
 // props:
-//   initialValues : 처음 값 (새 추천은 빈 값 + 고른 작품, 수정은 기존 값)
+//   initialValues : 처음 값 (새 추천은 빈 값, 수정은 기존 값)
 //   submitLabel   : 버튼 글자 ("추천 올리기" / "수정 저장")
 //   onSubmit      : 검사를 통과하면 부를 함수 (Firebase에 저장, async)
 //   onCancel      : 취소 버튼 함수
@@ -42,7 +42,13 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
     setSubmitting(true);
     setSubmitError("");
     try {
-      await onSubmit({ ...values, title: values.title.trim(), creator: values.creator.trim(), reason: values.reason.trim() });
+      await onSubmit({
+        ...values,
+        title: values.title.trim(),
+        creator: values.creator.trim(),
+        imageSource: values.image ? values.imageSource.trim() : "", // 사진이 없으면 출처도 비움
+        reason: values.reason.trim(),
+      });
     } catch (err) {
       setSubmitError(err.message); // 실패하면 버튼 위에 실패 사실을 보여 줌
       setSubmitting(false);
@@ -51,7 +57,10 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
 
   return (
     <form className="form pick-form" onSubmit={handleSubmit} noValidate>
-      <PhotoField title={values.title} type={values.type} image={values.image} onChange={(image) => update("image", image)} />
+      <div className="form">
+        <PhotoField title={values.title} type={values.type} image={values.image} onChange={(image) => update("image", image)} />
+        {values.image && <Input label="사진 출처" id="imageSource" name="imageSource" value={values.imageSource} onChange={handleChange} error={errors.imageSource} placeholder="예: 쇼박스 공식 포스터" />}
+      </div>
 
       <div className="form">
         <Input label="제목" id="title" name="title" value={values.title} onChange={handleChange} error={errors.title} />

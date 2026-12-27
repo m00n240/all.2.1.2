@@ -12,7 +12,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { usePick } from "../hooks/usePick";
 import { MOODS } from "../lib/constants";
-import { deletePick } from "../lib/pickApi";
+import { deletePick, updatePick } from "../lib/pickApi";
 import { formatDate } from "../lib/validate";
 
 const PickDetailPage = () => {
@@ -20,11 +20,22 @@ const PickDetailPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { showToast } = useToast();
-  const { pick, status, error, reload } = usePick(id);
+  const { pick, setPick, status, error, reload } = usePick(id);
 
   const [confirming, setConfirming] = useState(false); // 삭제 확인 상자 보이기
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+
+  // 내가 쓴 추천의 별을 누르면 저장하고, 화면의 별점도 바꿈
+  const handleRate = async (rating) => {
+    try {
+      await updatePick(id, { rating });
+      showToast(`별점을 ${rating}점으로 바꿨어요.`);
+      setPick({ ...pick, rating });
+    } catch (err) {
+      showToast(`저장에 실패했습니다: ${err.message}`, "error");
+    }
+  };
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -48,18 +59,22 @@ const PickDetailPage = () => {
       </EmptyState>
     );
 
-  const { title, type, creator, year, image, rating, reason, createdAt } = pick;
+  const { title, type, creator, image, imageSource, rating, reason, createdAt } = pick;
   const moods = MOODS.filter((mood) => pick.moods.includes(mood.value));
   const isMine = user?.uid === pick.uid; // 로그인한 사람이 쓴 추천인지
 
   return (
     <article className="detail">
-      <Poster title={title} type={type} image={image} size="large" />
+      <div>
+        <Poster title={title} type={type} image={image} size="large" />
+        {image && imageSource && <p className="photo-source">사진 출처: {imageSource}</p>}
+      </div>
       <div className="detail-body">
         <TypeBadge type={type} />
         <h1>{title}</h1>
-        <p className="card-sub">{[creator, year].filter(Boolean).join(" · ")}</p>
-        <StarRating value={rating} size="lg" />
+        {creator && <p className="card-sub">{creator}</p>}
+        {/* 내가 쓴 추천이면 onChange를 넘겨서 누를 수 있는 별이 되고, 아니면 보기 전용 */}
+        <StarRating value={rating} size="lg" onChange={isMine ? handleRate : undefined} />
         <ul className="detail-moods">
           {moods.map((mood) => <li key={mood.value}><span aria-hidden="true">{mood.emoji}</span>{mood.label}</li>)}
         </ul>
