@@ -10,7 +10,7 @@ service cloud.firestore {
       // 저장하려는 값이 올바른 모양인지
       function isValid(pick) {
         return pick.title is string && pick.title.size() >= 1 && pick.title.size() <= 100
-          && pick.type in ["movie", "drama", "comic", "webtoon"]
+          && pick.type in ["movie", "drama", "anime"]
           && pick.rating is int && pick.rating >= 1 && pick.rating <= 5
           && pick.moods is list && pick.moods.size() >= 1 && pick.moods.size() <= 2
           && pick.reason is string && pick.reason.size() >= 5 && pick.reason.size() <= 200

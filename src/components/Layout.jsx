@@ -59,7 +59,7 @@ const Layout = () => {
       <footer className="footer">
         <p className="footer-credit">
           <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer"><img src={TMDB_LOGO} alt="TMDB" width="92" /></a>
-          <span>This product uses the TMDB API but is not endorsed or certified by TMDB.<br />만화 정보 제공: 카카오(다음) 책 검색 · 학습용 비상업 프로젝트</span>
+          <span>This product uses the TMDB API but is not endorsed or certified by TMDB.<br />학습용 비상업 프로젝트</span>
         </p>
         <p>© 2026 문지영 · 코디세이 미션 1-2</p>
       </footer>

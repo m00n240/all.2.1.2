@@ -7,8 +7,7 @@ export const SITE_NAME = "추천소";
 export const TYPES = [
   { value: "movie", label: "영화" },
   { value: "drama", label: "드라마" },
-  { value: "comic", label: "만화" },
-  { value: "webtoon", label: "웹툰" }, // 검색해 주는 곳이 없어서 직접 입력
+  { value: "anime", label: "애니" },
 ];
 export const getTypeLabel = (value) => TYPES.find((type) => type.value === value)?.label ?? "";
 
@@ -37,7 +36,7 @@ export const REASON_MAX = 200;
 export const EMPTY_PICK = {
   type: "movie",
   title: "",
-  creator: "", // 작가 (만화·웹툰, 선택)
+  creator: "", // 감독·작가 (선택)
   year: "",
   image: "", // 포스터 주소 또는 직접 올린 사진
   rating: 0, // 0 = 아직 안 고름

@@ -16,10 +16,9 @@ const localApi = {
 };
 
 export default defineConfig(({ mode }) => {
-  // .env의 TMDB_KEY, KAKAO_KEY를 서버 쪽에서만 읽음 (VITE_가 안 붙어서 브라우저 코드에는 안 들어감)
+  // .env의 TMDB_KEY를 서버 쪽에서만 읽음 (VITE_가 안 붙어서 브라우저 코드에는 안 들어감)
   const env = loadEnv(mode, process.cwd(), "");
   process.env.TMDB_KEY ??= env.TMDB_KEY ?? "";
-  process.env.KAKAO_KEY ??= env.KAKAO_KEY ?? "";
 
   return {
     plugins: [react(), localApi],

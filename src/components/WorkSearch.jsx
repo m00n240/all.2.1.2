@@ -15,13 +15,10 @@ const WorkSearch = ({ onPick, onManual }) => {
   const [keyword, setKeyword] = useState("");
   const { works, status, error, reload } = useWorks(type, keyword);
 
-  // 웹툰은 검색해 주는 곳이 없어서, 누르면 바로 직접 입력으로 넘어감
-  const handleTypeChange = (nextType) => (nextType === "webtoon" ? onManual(nextType, keyword.trim()) : setType(nextType));
-
   return (
     <>
       <div className="toolbar">
-        <ChipGroup label="작품 종류" options={TYPES} value={type} onChange={handleTypeChange} />
+        <ChipGroup label="작품 종류" options={TYPES} value={type} onChange={setType} />
         <input className="search-input search-large" type="search" aria-label="작품 제목 검색" placeholder="제목을 검색하세요" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
         <p className="hint">
           찾는 작품이 없다면{" "}

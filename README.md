@@ -1,6 +1,6 @@
 # 추천소 (코디세이 미션 1-2)
 
-지금 기분을 고르면 **먼저 본 사람들이 추천한 영화·드라마·만화·웹툰 중 하나를 골라 주는** React SPA입니다.
+지금 기분을 고르면 **먼저 본 사람들이 추천한 영화·드라마·애니 중 하나를 골라 주는** React SPA입니다.
 추천은 Firebase(Firestore)에 저장되어 **등록·조회·수정·삭제(CRUD)** 할 수 있습니다. 보는 것은 누구나, 쓰는 것은 로그인한 사람만, 수정·삭제는 쓴 사람만 할 수 있습니다.
 
 - 배포 URL: https://all-2-1-2.vercel.app
@@ -12,7 +12,7 @@
 
 1. **골라 줘:** 기분을 고르고 버튼을 누르면 추천 하나를 뽑아 줌
 2. **추천 목록:** 종류·기분·내가 쓴 것 필터, 정렬, 제목 검색
-3. **추천하기:** 제목을 검색해서 고르면 포스터가 자동으로 들어감. 웹툰은 직접 입력하고 사진을 올림
+3. **추천하기:** 제목을 검색해서 고르면 포스터가 자동으로 들어감. 없는 작품은 직접 입력하고 사진을 올릴 수 있음
 4. **추천 상세:** 내가 쓴 추천이면 수정·삭제
 5. **회원가입·로그인·로그아웃**
 
@@ -23,7 +23,7 @@
 - **React 18** (Vite), **React Router v6**
 - **Firebase Cloud Firestore** (데이터), **Firebase Authentication** (이메일 로그인)
 - **Vercel** (배포, 검색 키를 숨기는 작은 서버 함수 `api/works.js`)
-- **TMDB API** (영화·드라마 정보), **카카오 책 검색 API** (만화 정보)
+- **TMDB API** (영화·드라마·애니 정보와 포스터)
 - **JavaScript**, **순수 CSS** (CSS 변수)
 
 ---
@@ -48,13 +48,12 @@ npm run dev
 npm run build
 ```
 
-**환경변수 8개** (배포할 때는 Vercel의 Environment Variables에 똑같이 등록)
+**환경변수 7개** (배포할 때는 Vercel의 Environment Variables에 똑같이 등록)
 
 - `VITE_FIREBASE_...` 6개: Firebase 콘솔 → 프로젝트 설정 → 내 앱 → `firebaseConfig`
 - `TMDB_KEY`: TMDB 계정 설정 → API
-- `KAKAO_KEY`: 카카오 디벨로퍼스 → 앱 → REST API 키
 
-`TMDB_KEY`와 `KAKAO_KEY`는 비밀 키라서 `VITE_`를 붙이지 않습니다. `VITE_`가 붙은 값은 브라우저 코드에 들어가 누구나 볼 수 있기 때문입니다. 두 키가 없어도 직접 입력으로 추천할 수 있습니다.
+`TMDB_KEY`는 비밀 키라서 `VITE_`를 붙이지 않습니다. `VITE_`가 붙은 값은 브라우저 코드에 들어가 누구나 볼 수 있기 때문입니다. 이 키가 없어도 직접 입력으로 추천할 수 있습니다.
 
 **Firebase 콘솔 설정**
 - Authentication → 로그인 방법에서 **이메일/비밀번호** 켜기
@@ -144,4 +143,4 @@ src/
 ## 10. 데이터 출처
 
 - This product uses the TMDB API but is not endorsed or certified by TMDB.
-- 만화 정보: 카카오(다음) 책 검색. 비상업용 학습 프로젝트입니다.
+- 비상업용 학습 프로젝트입니다.
