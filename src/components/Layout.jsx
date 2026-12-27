@@ -1,6 +1,7 @@
 // 공통 레이아웃: 모든 페이지 위에 헤더/메뉴, 아래에 푸터
 // <Outlet /> 자리에 주소에 맞는 페이지가 들어감, 로그인 상태에 따라 로그인/로그아웃이 바뀜
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { logOut } from "../lib/authApi";
@@ -16,6 +17,12 @@ const Layout = () => {
   const { user, loading } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { pathname } = useLocation(); // 지금 주소
+
+  // 주소가 바뀌면 화면을 맨 위로 올림 (안 하면 전 페이지에서 내린 만큼 내려간 채로 열림)
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   const handleLogout = async () => {
     navigate("/"); // 보호 페이지에 있었다면 로그인 페이지로 튕기지 않게 먼저 홈으로
