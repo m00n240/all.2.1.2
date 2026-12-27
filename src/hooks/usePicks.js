@@ -1,4 +1,4 @@
-// 커스텀 훅: 추천 "목록" 데이터 + 로딩/에러 상태를 한 번에 관리
+// 커스텀 훅: 작품 "목록" 데이터 + 로딩/에러 상태를 한 번에 관리
 // 페이지는 const { picks, status, error, reload } = usePicks(); 만 쓰면 됨
 import { useCallback, useEffect, useState } from "react";
 import { fetchPicks } from "../lib/pickApi";

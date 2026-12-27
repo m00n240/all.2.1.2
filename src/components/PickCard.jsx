@@ -1,14 +1,13 @@
-// 추천 카드 하나 (목록에서 반복)
-// props: pick(추천 데이터)
+// 작품 카드 하나 (목록에서 반복)
+// props: pick(작품 데이터)
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import { MOODS } from "../lib/constants";
 import Poster from "./Poster";
-import StarRating from "./StarRating";
 import TypeBadge from "./TypeBadge";
 
 const PickCard = ({ pick }) => {
-  const { id, title, type, image, rating, moods, reason } = pick; // 구조분해 할당
+  const { id, title, type, image, moods, intro } = pick; // 구조분해 할당
   const labels = MOODS.filter((mood) => moods.includes(mood.value));
   return (
     <Link to={`/picks/${id}`} className="card">
@@ -16,10 +15,9 @@ const PickCard = ({ pick }) => {
       <h3 className="card-title">{title}</h3>
       <div className="card-meta">
         <TypeBadge type={type} />
-        <StarRating value={rating} size="sm" />
       </div>
       <p className="card-sub">{labels.map((mood) => `${mood.emoji} ${mood.label}`).join(", ")}</p>
-      <p className="card-reason">{reason}</p>
+      <p className="card-intro">{intro}</p>
     </Link>
   );
 };

@@ -39,8 +39,9 @@ const Layout = () => {
           <Link to="/" className="logo">{SITE_NAME}</Link>
           <nav className="nav" aria-label="주요 메뉴">
             <NavLink to="/" end className={navClass}>골라 줘</NavLink>
-            <NavLink to="/picks" end className={navClass}>추천 목록</NavLink>
-            <NavLink to="/picks/new" className={navClass}>추천하기</NavLink>
+            <NavLink to="/picks" end className={navClass}>전체 작품</NavLink>
+            {/* 작품 등록은 관리용이라 로그인했을 때만 보임 */}
+            {user && <NavLink to="/picks/new" className={navClass}>작품 등록</NavLink>}
           </nav>
           <div className="header-side">
             {/* 로그인 확인이 끝난 뒤에만 보여 줌 (깜빡임 방지) */}

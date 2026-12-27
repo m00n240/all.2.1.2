@@ -1,4 +1,4 @@
-// 추천하기 (/picks/new): 폼 → 저장 성공 → 알림 + 상세 페이지로 이동
+// 작품 등록 (/picks/new): 폼 → 저장 성공 → 알림 + 상세 페이지로 이동
 import { useNavigate } from "react-router-dom";
 import PickForm from "../components/PickForm";
 import { useAuth } from "../context/AuthContext";
@@ -13,14 +13,14 @@ const PickNewPage = () => {
 
   const handleCreate = async (pick) => {
     const newId = await createPick(user.uid, pick); // 실패하면 에러가 PickForm으로 전달됨
-    showToast("추천을 올렸어요.");
+    showToast("작품을 등록했어요.");
     navigate(`/picks/${newId}`, { replace: true }); // replace: 뒤로 가기를 눌러도 폼으로 안 돌아오게
   };
 
   return (
     <section>
-      <h1>뭘 추천할까요?</h1>
-      <PickForm initialValues={EMPTY_PICK} submitLabel="추천 올리기" onSubmit={handleCreate} onCancel={() => navigate("/picks")} />
+      <h1>작품 등록</h1>
+      <PickForm initialValues={EMPTY_PICK} submitLabel="등록하기" onSubmit={handleCreate} onCancel={() => navigate("/picks")} />
     </section>
   );
 };

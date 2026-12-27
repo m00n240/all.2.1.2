@@ -10,8 +10,6 @@
   --button: #15171c;         /* 주요 버튼 */
   --button-text: #ffffff;
   --mark: #ffd02e;           /* 보관함 라벨 같은 노란색 */
-  --star: #f5a800;
-  --star-off: #d5d8de;
   --error: #c5311f;
   --error-bg: #fdefed;
   --radius: 8px;
@@ -78,19 +76,9 @@ h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25
 .card-title { display: -webkit-box; overflow: hidden; margin-top: 0.7rem; font-size: 1rem; font-weight: 700; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.3rem; }
 .card-sub { color: var(--text-soft); font-size: 0.88rem; }
-.card-reason { display: -webkit-box; overflow: hidden; margin-top: 0.25rem; font-size: 0.92rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.card-intro { display: -webkit-box; overflow: hidden; margin-top: 0.25rem; font-size: 0.92rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .badge { padding: 0.05rem 0.45rem; border-radius: 4px; color: #fff; font-size: 0.75rem; font-weight: 700; }
 .badge-movie { background: #1f4fbf; } .badge-drama { background: #a8325e; } .badge-anime { background: #6a3fc0; }
-
-/* ---------- 별점 ---------- */
-.stars { display: inline-flex; align-items: center; line-height: 1; }
-.star { color: var(--star-off); }
-.star.on { color: var(--star); }
-.stars-sm { font-size: 0.95rem; }
-.stars-md { font-size: 1.2rem; }
-.stars-lg { font-size: 1.9rem; }
-.stars-input button { width: 44px; height: 44px; border: 0; background: none; font-size: inherit; line-height: 1; cursor: pointer; }
-.stars-text { margin-left: 0.6rem; color: var(--text-soft); font-size: 0.95rem; }
 
 /* ---------- 목록 도구 ---------- */
 .page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.75rem; }
@@ -101,8 +89,6 @@ h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25
 .toolbar-row { display: grid; gap: 0.6rem; }
 .hint { color: var(--text-soft); font-size: 0.92rem; }
 .list-count { margin-bottom: 0.9rem; }
-.check { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
-.check input { width: 20px; height: 20px; }
 .search-input { width: 100%; min-height: 46px; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font-size: 16px; }
 .chip-group { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip, .sticker { min-height: 40px; padding: 0.3rem 0.95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-weight: 600; font-size: 0.95rem; cursor: pointer; }
@@ -130,6 +116,7 @@ h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .photo-field { max-width: 260px; }
 .photo-actions { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.8rem; }
+.photo-field .hint { margin-top: 0.5rem; font-size: 0.85rem; }
 .photo-actions label { position: relative; }
 .photo-actions label:focus-within { outline: 3px solid #4c8dff; outline-offset: 2px; }
 .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -142,10 +129,11 @@ h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25
 .detail .poster { max-width: 340px; width: 100%; }
 .detail-body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
 .detail-body h1 { margin-bottom: 0; font-size: 2.1rem; }
+.detail-body .section-title { margin: 0.8rem 0 0; }
 .detail-moods { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-weight: 600; }
 .detail-moods span { margin-right: 0.35rem; font-size: 1.4rem; }
 .photo-source { margin-top: 0.6rem; color: var(--text-soft); font-size: 0.85rem; }
-.review { max-width: 38em; font-size: 1.12rem; line-height: 1.8; white-space: pre-line; }
+.intro-text { max-width: 38em; font-size: 1.12rem; line-height: 1.8; white-space: pre-line; }
 .confirm-box { padding: 1.1rem; border-radius: var(--radius); background: var(--error-bg); }
 .confirm-box p { margin-bottom: 0.8rem; }
 

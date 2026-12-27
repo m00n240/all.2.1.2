@@ -11,7 +11,7 @@ export const TYPES = [
 ];
 export const getTypeLabel = (value) => TYPES.find((type) => type.value === value)?.label ?? "";
 
-// 이럴 때 추천해요 (1~2개)
+// 이럴 때 보면 좋아요 (1~2개)
 export const MOODS = [
   { value: "cry", label: "울고 싶을 때", emoji: "😭" },
   { value: "laugh", label: "웃고 싶을 때", emoji: "🤣" },
@@ -25,22 +25,21 @@ export const MOOD_MAX = 2;
 // 목록 정렬 방법
 export const SORTS = [
   { value: "latest", label: "최신순" },
-  { value: "rating", label: "별점 높은 순" },
+  { value: "title", label: "제목순" },
 ];
 
 export const TITLE_MAX = 100;
 export const SOURCE_MAX = 100; // 사진 출처 최대 글자 수
-export const REASON_MIN = 5;
-export const REASON_MAX = 200;
+export const INTRO_MIN = 10;
+export const INTRO_MAX = 300; // 작품 소개 최대 글자 수
 
-// 폼의 빈 값 (새 추천을 쓸 때 시작 값)
+// 폼의 빈 값 (새 작품을 등록할 때 시작 값)
 export const EMPTY_PICK = {
   type: "movie",
   title: "",
   creator: "", // 감독·작가 (선택)
   image: "", // 직접 올린 사진
   imageSource: "", // 사진 출처 (사진이 있으면 필수)
-  rating: 0, // 0 = 아직 안 고름
   moods: [],
-  reason: "", // 추천 이유
+  intro: "", // 작품 소개
 };

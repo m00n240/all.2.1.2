@@ -1,4 +1,4 @@
-// 커스텀 훅: 추천 "하나(상세)" 데이터 + 로딩/에러/없음 상태
+// 커스텀 훅: 작품 "하나(상세)" 데이터 + 로딩/에러/없음 상태
 // id가 바뀌면 다시 불러옴 (의존성 [id])
 import { useCallback, useEffect, useState } from "react";
 import { fetchPick } from "../lib/pickApi";
@@ -26,5 +26,5 @@ export const usePick = (id) => {
     reload();
   }, [reload]);
 
-  return { pick, setPick, status, error, reload };
+  return { pick, status, error, reload };
 };

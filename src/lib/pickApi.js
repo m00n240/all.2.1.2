@@ -1,4 +1,4 @@
-// 추천 CRUD 함수 모음 (Firestore와 통신하는 곳은 여기 한 곳뿐)
+// 작품 CRUD 함수 모음 (Firestore와 통신하는 곳은 여기 한 곳뿐)
 // 화면(컴포넌트)은 이 함수들만 부르고, Firestore 사용법은 몰라도 되게 분리
 import {
   addDoc,
@@ -22,7 +22,7 @@ const toError = (error) => {
   if (!isFirebaseConfigured) {
     return new Error("Firebase 환경변수가 설정되지 않았습니다. (.env 또는 배포 사이트 설정 확인)");
   }
-  if (error?.code === "permission-denied") return new Error("권한이 없습니다. 내가 쓴 추천인지 확인하세요.");
+  if (error?.code === "permission-denied") return new Error("권한이 없습니다. 내가 등록한 작품인지 확인하세요.");
   if (error?.code === "unavailable") return new Error("네트워크 연결을 확인하세요.");
   return new Error("알 수 없는 오류가 발생했습니다.");
 };
@@ -44,7 +44,7 @@ const run = async (task) => {
   }
 };
 
-// 목록 조회: 모든 사람의 추천을 최근에 쓴 순으로 100개까지
+// 목록 조회: 모든 작품을 최근에 쓴 순으로 100개까지
 export const fetchPicks = () =>
   run(async () => {
     const snapshot = await getDocs(query(collection(db, COLLECTION), orderBy("createdAt", "desc"), limit(100)));

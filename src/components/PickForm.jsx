@@ -1,17 +1,16 @@
-// 추천 추가/수정 폼 (추가 페이지와 수정 페이지가 같이 씀)
+// 작품 등록/수정 폼 (추가 페이지와 수정 페이지가 같이 씀)
 // props:
-//   initialValues : 처음 값 (새 추천은 빈 값, 수정은 기존 값)
-//   submitLabel   : 버튼 글자 ("추천 올리기" / "수정 저장")
+//   initialValues : 처음 값 (새 작품은 빈 값, 수정은 기존 값)
+//   submitLabel   : 버튼 글자 ("등록하기" / "수정 저장")
 //   onSubmit      : 검사를 통과하면 부를 함수 (Firebase에 저장, async)
 //   onCancel      : 취소 버튼 함수
 import { useState } from "react";
-import { MOOD_MAX, MOODS, REASON_MAX, TYPES } from "../lib/constants";
+import { INTRO_MAX, MOOD_MAX, MOODS, TYPES } from "../lib/constants";
 import { validatePick } from "../lib/validate";
 import Button from "./Button";
 import Input from "./Input";
 import PhotoField from "./PhotoField";
 import Select from "./Select";
-import StarRating from "./StarRating";
 import StickerPicker from "./StickerPicker";
 import TextArea from "./TextArea";
 
@@ -47,7 +46,7 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
         title: values.title.trim(),
         creator: values.creator.trim(),
         imageSource: values.image ? values.imageSource.trim() : "", // 사진이 없으면 출처도 비움
-        reason: values.reason.trim(),
+        intro: values.intro.trim(),
       });
     } catch (err) {
       setSubmitError(err.message); // 실패하면 버튼 위에 실패 사실을 보여 줌
@@ -68,9 +67,8 @@ const PickForm = ({ initialValues, submitLabel, onSubmit, onCancel }) => {
           <Select label="종류" id="type" name="type" options={TYPES} value={values.type} onChange={handleChange} />
           <Input label="감독·작가 (선택)" id="creator" name="creator" maxLength={100} value={values.creator} onChange={handleChange} />
         </div>
-        <StickerPicker label="이럴 때 추천해요" options={MOODS} selected={values.moods} max={MOOD_MAX} onChange={(moods) => update("moods", moods)} error={errors.moods} />
-        <StarRating value={values.rating} onChange={(rating) => update("rating", rating)} size="lg" error={errors.rating} />
-        <TextArea label={`추천 이유 (${values.reason.length}/${REASON_MAX})`} id="reason" name="reason" rows="4" value={values.reason} onChange={handleChange} error={errors.reason} placeholder="예: 마지막 10분 때문에 두 번 봤어요" />
+        <StickerPicker label="이럴 때 보면 좋아요" options={MOODS} selected={values.moods} max={MOOD_MAX} onChange={(moods) => update("moods", moods)} error={errors.moods} />
+        <TextArea label={`작품 소개 (${values.intro.length}/${INTRO_MAX})`} id="intro" name="intro" rows="6" value={values.intro} onChange={handleChange} error={errors.intro} placeholder="어떤 이야기인지 짧게 소개해 주세요" />
 
         {submitError && <p className="form-error" role="alert">저장에 실패했습니다: {submitError}</p>}
         <div className="form-actions">

@@ -1,9 +1,9 @@
 rules_version = '2';
-// 추천은 누구나 읽고, 쓰기는 로그인한 사람이 자기 것만
+// 작품은 누구나 읽고, 쓰기는 로그인한 사람이 자기가 등록한 것만
 service cloud.firestore {
   match /databases/{database}/documents {
     match /picks/{pickId} {
-      // 로그인한 사람이 이 추천을 쓴 사람인지
+      // 로그인한 사람이 이 작품을 등록한 사람인지
       function isOwner(pick) {
         return request.auth != null && pick.uid == request.auth.uid;
       }
@@ -11,9 +11,8 @@ service cloud.firestore {
       function isValid(pick) {
         return pick.title is string && pick.title.size() >= 1 && pick.title.size() <= 100
           && pick.type in ["movie", "drama", "anime"]
-          && pick.rating is int && pick.rating >= 1 && pick.rating <= 5
           && pick.moods is list && pick.moods.size() >= 1 && pick.moods.size() <= 2
-          && pick.reason is string && pick.reason.size() >= 5 && pick.reason.size() <= 200
+          && pick.intro is string && pick.intro.size() >= 10 && pick.intro.size() <= 300
           && pick.image is string && pick.image.size() <= 300000
           && pick.get('imageSource', '') is string && pick.get('imageSource', '').size() <= 100;
       }
