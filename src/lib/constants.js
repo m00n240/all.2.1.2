@@ -23,7 +23,6 @@ export const MOODS = [
   { value: "flutter", label: "설레고 싶어", emoji: "💗" },
   { value: "chill", label: "소름 돋고 싶어", emoji: "😱" },
   { value: "binge", label: "몰입하고 싶어", emoji: "🔥" },
-  { value: "stress", label: "스트레스 풀고 싶어", emoji: "💥" },
 ];
 export const MOOD_MAX = 2;
 

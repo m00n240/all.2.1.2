@@ -109,7 +109,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .poster-blank { display: grid; place-items: center; container-type: inline-size; }
 .poster-blank span { font-size: 34cqw; line-height: 1; }
 .blank-laugh { background: #fff1b8; } .blank-cry { background: #dcebfb; } .blank-rest { background: #dff3e1; } .blank-flutter { background: #ffe1e8; }
-.blank-chill { background: #e3e2f5; } .blank-binge { background: #ffe3d1; } .blank-stress { background: #fde0d9; } .blank-none { background: var(--line); }
+.blank-chill { background: #e3e2f5; } .blank-binge { background: #ffe3d1; } .blank-none { background: var(--line); }
 
 /* ---------- 카드 ---------- */
 /* subgrid: 같은 줄에 있는 카드끼리 제목·정보·태그·글의 시작 높이를 맞춤 */
